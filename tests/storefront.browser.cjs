@@ -193,7 +193,7 @@ async function testThemes(browser, origin) {
   const { page, context, errors, unexpectedApi } = await fixturePage(browser, origin, 8);
   try {
     const artwork = new Set();
-    for (const theme of ['halloween', 'christmas', 'birthday', 'crystal']) {
+    for (const theme of ['halloween', 'christmas', 'birthday', 'thanksgiving', 'crystal']) {
       await page.evaluate(value => applyTheme(value), theme);
       await page.waitForFunction(value => document.querySelector('#pbm-scene').dataset.season === value, theme);
       assert.equal(await page.locator('link[rel="icon"]').getAttribute('href'),
@@ -220,7 +220,7 @@ async function testThemes(browser, origin) {
         await page.screenshot({ path: path.join(screenshots, `storefront-${theme}-mobile.png`) });
       }
     }
-    assert.equal(artwork.size, 3, 'Each season must have distinct local artwork');
+    assert.equal(artwork.size, 4, 'Each season must have distinct local artwork');
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.evaluate(() => applyTheme('christmas'));
     assert.equal(await page.locator('#weather').evaluate(el => getComputedStyle(el).display), 'none');
@@ -267,7 +267,7 @@ async function testDesktopWeather(browser, origin) {
   });
   try {
     await page.waitForFunction(() => !!wxRaf && getComputedStyle(document.querySelector('#weather')).display !== 'none');
-    for (const theme of ['halloween', 'christmas', 'birthday']) {
+    for (const theme of ['halloween', 'christmas', 'birthday', 'thanksgiving']) {
       await page.evaluate(value => applyTheme(value), theme);
       await page.waitForFunction(value => document.querySelector('#pbm-scene').dataset.season === value, theme);
       assert.equal(await page.locator('#pbm-scene .pbm-art svg').count(), 2);

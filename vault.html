@@ -16,12 +16,13 @@
         (function () {
             var t = 'crystal';
             try { t = localStorage.getItem('pbm-theme') || 'crystal'; } catch (e) {}
-            if (['crystal', 'birthday', 'halloween', 'christmas'].indexOf(t) === -1) t = 'crystal';
+            if (['crystal', 'birthday', 'halloween', 'christmas', 'thanksgiving'].indexOf(t) === -1) t = 'crystal';
             var favicons = {
                 crystal: 'favicon-original.svg',
                 halloween: 'favicon-halloween.svg',
                 christmas: 'favicon-christmas.svg',
-                birthday: 'favicon-birthday.svg'
+                birthday: 'favicon-birthday.svg',
+                thanksgiving: 'favicon-thanksgiving.svg'
             };
             document.documentElement.setAttribute('data-theme', t);
             var link = document.getElementById('site-favicon') || document.querySelector('link[rel="icon"]');
@@ -84,6 +85,14 @@
             --coin: #ffcf6b;  --coin-rgb: 255,207,107;
             --ink: #f2fbf6;   --ink-dim: #a3c6b7;
             --wash-1: rgba(255,59,71,0.16); --wash-2: rgba(46,230,168,0.16); --wash-3: rgba(20,70,60,0.24);
+        }
+        html[data-theme="thanksgiving"] {
+            --ground: #120904; --ground-2: #34180a;
+            --glow: #f2a33a;  --glow-rgb: 242,163,58;
+            --spark: #c8362f; --spark-rgb: 200,54,47;
+            --coin: #ffd27a;  --coin-rgb: 255,210,122;
+            --ink: #fff4e3;   --ink-dim: #d5b894;
+            --wash-1: rgba(242,163,58,0.18); --wash-2: rgba(200,54,47,0.16); --wash-3: rgba(120,110,30,0.22);
         }
 
         * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -516,6 +525,7 @@
 
         [data-theme="halloween"] .top-nav,
         [data-theme="christmas"] .top-nav,
+        [data-theme="thanksgiving"] .top-nav,
         [data-theme="birthday"] .top-nav { padding-top: 78px; }
 
         /* Things in the air. */
@@ -563,6 +573,33 @@
             .p-pumpkin-right { width: 70px; }
             .p-ghost { width: 54px; right: 2%; }
             .snowdrift svg { height: 38px; }
+        }
+        /* ---------- THANKSGIVING ----------
+           A harvest table at the foot of the window: the horn of plenty
+           spilling over on the left, a pumpkin pie beside it, the corn
+           sheaf and pumpkins on the right. Autumn branches hang in the top
+           corners, geese cross the sky, and a turkey struts along the
+           bottom now and then. */
+        .p-cornucopia { left: -1%;   bottom: -6px; width: clamp(132px, 15vw, 250px); filter: drop-shadow(0 0 26px rgba(242,163,58,0.38)); }
+        .p-pie        { left: 13.5%; bottom: -2px; width: clamp(70px, 8vw, 132px); }
+        .p-harvest    { right: -1%;  bottom: -6px; width: clamp(104px, 12vw, 196px); filter: drop-shadow(0 0 24px rgba(242,163,58,0.32)); }
+        .p-branch     { position: absolute; top: 0; width: clamp(110px, 13vw, 190px); }
+        .p-branch-l   { left: 0; }
+        .p-branch-r   { right: 0; transform: scaleX(-1); }
+        .f-geese  { top: 13%; width: clamp(90px, 10vw, 170px); animation: crossSky 44s linear infinite; animation-delay: -6s; }
+        .f-turkey { top: auto; bottom: 2px; width: clamp(74px, 8vw, 130px); animation: strut 36s linear infinite; animation-delay: -10s; }
+        .f-turkey .turkey-bob { animation: turkeyBob 0.46s ease-in-out infinite alternate; transform-origin: bottom center; }
+        @keyframes strut {
+            0%   { transform: translate3d(0, 0, 0); }
+            55%  { transform: translate3d(calc(100vw + 520px), 0, 0); }
+            100% { transform: translate3d(calc(100vw + 520px), 0, 0); }
+        }
+        @keyframes turkeyBob { from { transform: translateY(0) rotate(-2deg); } to { transform: translateY(-4px) rotate(2deg); } }
+        @media (max-width: 768px) {
+            .p-pie, .p-branch-r { display: none; }
+            .p-cornucopia { width: 118px; }
+            .p-harvest { width: 88px; }
+            .p-branch { width: 96px; }
         }
         @media (prefers-reduced-motion: reduce) {
             .flyer, .p-balloon, .p-spider { display: none; }
@@ -678,13 +715,14 @@
            The admin panel picks one season for the whole site. A season is
            a palette, a cast of Pokémon in the background, and its weather.
            ============================================================ */
-        const THEMES = ['crystal', 'birthday', 'halloween', 'christmas'];
+        const THEMES = ['crystal', 'birthday', 'halloween', 'christmas', 'thanksgiving'];
         const dex = n => `https://assets.pokemon.com/assets/cms2/img/pokedex/full/${n}.png`;
         const CAST = {
             crystal:   { suicune:'245', rayquaza:'384', charizard:'006', pichu:'172', magikarp:'129' },
             birthday:  { suicune:'035', rayquaza:'039', charizard:'113', pichu:'172', magikarp:'025' },
             halloween: { suicune:'094', rayquaza:'092', charizard:'354', pichu:'479', magikarp:'353' },
-            christmas: { suicune:'471', rayquaza:'225', charizard:'361', pichu:'459', magikarp:'363' }
+            christmas: { suicune:'471', rayquaza:'225', charizard:'361', pichu:'459', magikarp:'363' },
+            thanksgiving: { suicune:'143', rayquaza:'842', charizard:'083', pichu:'840', magikarp:'446' }
         };
         function dressCast(theme) {
             const cast = CAST[theme] || CAST.crystal;
@@ -698,7 +736,8 @@
                 crystal: 'favicon-original.svg',
                 halloween: 'favicon-halloween.svg',
                 christmas: 'favicon-christmas.svg',
-                birthday: 'favicon-birthday.svg'
+                birthday: 'favicon-birthday.svg',
+                thanksgiving: 'favicon-thanksgiving.svg'
             };
             const link = document.getElementById('site-favicon') || document.querySelector('link[rel="icon"]');
             if (!link) return;
@@ -729,11 +768,14 @@
            Confetti, falling leaves, snow. One canvas, a few dozen shapes,
            stopped dead when the tab is hidden, never started at all if the
            visitor asked for less motion. */
+        // A maple leaf, 100 units tall with its stem at the bottom.
+        const MAPLE_PATH = new Path2D('M50 0 L58 22 L72 14 L68 34 L92 30 L80 48 L98 58 L74 64 L80 82 L56 72 L54 100 L46 100 L44 72 L20 82 L26 64 L2 58 L20 48 L8 30 L32 34 L28 14 L42 22 Z');
         const WEATHER = {
             crystal:   { n: 26, colors: ['#d8a8ff', '#9ef7ff', '#ffffff'], kind: 'mote' },
             birthday:  { n: 46, colors: ['#ff5ca8', '#ffd166', '#ffffff', '#b05cff'], kind: 'confetti' },
             halloween: { n: 30, colors: ['#ff7518', '#8f4fff', '#b13b12'], kind: 'leaf' },
-            christmas: { n: 52, colors: ['#ffffff', '#dff5ec'], kind: 'snow' }
+            christmas: { n: 52, colors: ['#ffffff', '#dff5ec'], kind: 'snow' },
+            thanksgiving: { n: 34, colors: ['#d9541e', '#f2a33a', '#a8322d', '#c27a2c', '#e8c35a'], kind: 'maple' }
         };
         let wxRaf = null, wxParts = [], wxSpec = null, wxCanvas = null, wxCtx = null, wxDpr = 1;
 
@@ -753,6 +795,7 @@
                 wxParts.push({
                     x: Math.random() * w, y: Math.random() * h,
                     r: wxSpec.kind === 'confetti' ? 3 + Math.random() * 4
+                       : wxSpec.kind === 'maple' ? 6 + Math.random() * 6
                        : wxSpec.kind === 'leaf' ? 4 + Math.random() * 5
                        : 1 + Math.random() * 2.2,
                     vy: wxSpec.kind === 'mote' ? -(0.08 + Math.random() * 0.22) : 0.25 + Math.random() * 0.75,
@@ -782,6 +825,10 @@
                 if (wxSpec.kind === 'confetti') {
                     wxCtx.save(); wxCtx.translate(p.x, p.y); wxCtx.rotate(p.rot);
                     wxCtx.fillRect(-p.r / 2, -p.r, p.r, p.r * 2); wxCtx.restore();
+                } else if (wxSpec.kind === 'maple') {
+                    wxCtx.save(); wxCtx.translate(p.x, p.y); wxCtx.rotate(p.rot);
+                    const k = p.r / 40; wxCtx.scale(k, k); wxCtx.translate(-50, -52);
+                    wxCtx.fill(MAPLE_PATH); wxCtx.restore();
                 } else if (wxSpec.kind === 'leaf') {
                     wxCtx.save(); wxCtx.translate(p.x, p.y); wxCtx.rotate(p.rot);
                     wxCtx.beginPath(); wxCtx.ellipse(0, 0, p.r, p.r * 0.45, 0, 0, Math.PI * 2);
@@ -845,6 +892,12 @@
                 <rect x="77" y="23" width="6" height="8" fill="#2f4a3f"/><ellipse cx="80" cy="40" rx="8" ry="11" fill="#2ee6a8"/>
                 <rect x="117" y="19" width="6" height="8" fill="#2f4a3f"/><ellipse cx="120" cy="36" rx="8" ry="11" fill="#ffcf6b"/></svg>`
         };
+
+        GARLAND.thanksgiving = `<svg xmlns="http://www.w3.org/2000/svg" width="160" height="90" viewBox="0 0 160 90">
+                <path d="M0 8 Q80 44 160 8" stroke="#6b4423" stroke-width="3" fill="none"/>
+                <path transform="translate(40 21) rotate(180) scale(0.3) translate(-50 -100)" d="M50 0 L58 22 L72 14 L68 34 L92 30 L80 48 L98 58 L74 64 L80 82 L56 72 L54 100 L46 100 L44 72 L20 82 L26 64 L2 58 L20 48 L8 30 L32 34 L28 14 L42 22 Z" fill="#d9541e"/>
+                <path transform="translate(80 26) rotate(180) scale(0.33) translate(-50 -100)" d="M50 0 L58 22 L72 14 L68 34 L92 30 L80 48 L98 58 L74 64 L80 82 L56 72 L54 100 L46 100 L44 72 L20 82 L26 64 L2 58 L20 48 L8 30 L32 34 L28 14 L42 22 Z" fill="#f2a33a"/>
+                <path transform="translate(120 21) rotate(180) scale(0.3) translate(-50 -100)" d="M50 0 L58 22 L72 14 L68 34 L92 30 L80 48 L98 58 L74 64 L80 82 L56 72 L54 100 L46 100 L44 72 L20 82 L26 64 L2 58 L20 48 L8 30 L32 34 L28 14 L42 22 Z" fill="#a8322d"/></svg>`;
 
         const PROPS = {
             pumpkin: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 182">
@@ -970,6 +1023,99 @@
                 <path d="M37 52 C52 52 62 38 53 30 C42 22 37 40 37 52z" fill="#ffd166"/></svg>`
         };
 
+        /* Thanksgiving props, drawn by hand like the rest. */
+        const TG_PROPS = {
+            cornucopia: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 250 176">
+                <path d="M24 60 C14 44 32 32 44 44 C64 62 112 66 172 66 L174 136 C112 136 62 122 38 94 C28 82 28 68 24 60 Z" fill="#b0752e"/>
+                <g stroke="#7a4a1a" stroke-width="3" fill="none" stroke-linecap="round">
+                <path d="M72 62 C66 84 68 106 78 122"/><path d="M102 66 C96 90 98 114 108 130"/><path d="M134 67 C128 92 130 116 140 133"/>
+                <path d="M42 72 C82 88 132 94 172 94"/><path d="M50 98 C90 112 136 116 172 116"/>
+                <path d="M24 60 C12 52 20 36 32 42"/></g>
+                <ellipse cx="174" cy="101" rx="18" ry="36" fill="#5e3712"/>
+                <ellipse cx="214" cy="146" rx="32" ry="24" fill="#e8761e"/>
+                <ellipse cx="200" cy="146" rx="14" ry="23" fill="#f29436"/><ellipse cx="228" cy="146" rx="14" ry="23" fill="#f29436"/>
+                <ellipse cx="214" cy="146" rx="9" ry="24" fill="#ff9f45"/>
+                <rect x="210" y="118" width="8" height="10" rx="3" fill="#5a3b1a"/>
+                <g transform="rotate(32 230 104)"><ellipse cx="230" cy="104" rx="9" ry="25" fill="#f4c430"/>
+                <path d="M230 80 C214 92 214 116 224 128 C220 110 222 94 230 80Z" fill="#8fae3a"/>
+                <path d="M230 80 C246 92 246 116 236 128 C240 110 238 94 230 80Z" fill="#7a9a2e"/></g>
+                <g fill="#6b3a8f"><circle cx="196" cy="90" r="7"/><circle cx="208" cy="92" r="7"/><circle cx="202" cy="102" r="7"/>
+                <circle cx="190" cy="100" r="7"/><circle cx="196" cy="112" r="7"/><circle cx="210" cy="104" r="6"/></g>
+                <circle cx="183" cy="122" r="16" fill="#c8302b"/><circle cx="177" cy="116" r="4" fill="#ffffff" opacity="0.35"/>
+                <path d="M183 106 q2-8 8-10" stroke="#5a3b1a" stroke-width="3" fill="none" stroke-linecap="round"/>
+                <path d="M160 150 C150 134 160 122 170 128 C178 120 190 130 184 144 C180 154 168 158 160 150Z" fill="#c9a43a"/>
+                <path transform="translate(150 160) rotate(210) scale(0.24) translate(-50 -100)" d="M50 0 L58 22 L72 14 L68 34 L92 30 L80 48 L98 58 L74 64 L80 82 L56 72 L54 100 L46 100 L44 72 L20 82 L26 64 L2 58 L20 48 L8 30 L32 34 L28 14 L42 22 Z" fill="#d9541e"/> <path transform="translate(244 168) rotate(150) scale(0.2) translate(-50 -100)" d="M50 0 L58 22 L72 14 L68 34 L92 30 L80 48 L98 58 L74 64 L80 82 L56 72 L54 100 L46 100 L44 72 L20 82 L26 64 L2 58 L20 48 L8 30 L32 34 L28 14 L42 22 Z" fill="#a8322d"/></svg>`,
+
+            pie: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 140 92">
+                <ellipse cx="70" cy="80" rx="66" ry="10" fill="#efe7da" opacity="0.9"/>
+                <path d="M12 40 L20 66 Q70 82 120 66 L128 40 Z" fill="#b98042"/>
+                <path d="M20 66 Q70 82 120 66" stroke="#9a6a35" stroke-width="2" fill="none"/>
+                <ellipse cx="70" cy="40" rx="58" ry="20" fill="#d4934a"/>
+                <ellipse cx="70" cy="40" rx="58" ry="20" fill="none" stroke="#b8732e" stroke-width="6" stroke-dasharray="2 8" stroke-linecap="round"/>
+                <ellipse cx="70" cy="40" rx="48" ry="14" fill="#c9601e"/>
+                <ellipse cx="58" cy="36" rx="18" ry="5" fill="#e07a35" opacity="0.6"/>
+                <path d="M58 38 q-2-12 12-14 q14 2 12 14 q-6 6 -24 0z" fill="#fffaf2"/>
+                <path d="M64 28 q6-8 10 0" stroke="#efe2cf" stroke-width="2" fill="none"/></svg>`,
+
+            harvest: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 176">
+                <g stroke="#c9a24a" stroke-width="5" stroke-linecap="round" fill="none">
+                <path d="M100 150 C96 100 82 54 60 10"/><path d="M100 150 C100 96 100 50 100 4"/><path d="M100 150 C104 100 120 54 142 12"/>
+                <path d="M100 150 C92 108 74 70 44 40"/><path d="M100 150 C108 108 128 72 158 44"/></g>
+                <g fill="#d9b85a"><path d="M60 10 q-14 18 -6 40 q8-20 6-40z"/><path d="M142 12 q14 18 6 40 q-8-20 -6-40z"/><path d="M100 4 q-10 20 0 44 q10-24 0-44z"/></g>
+                <rect x="84" y="96" width="32" height="12" rx="4" fill="#a8322d"/>
+                <path d="M100 102 l-16 18 M100 102 l16 18" stroke="#a8322d" stroke-width="6" stroke-linecap="round"/>
+                <ellipse cx="128" cy="146" rx="56" ry="30" fill="#d9661a"/>
+                <ellipse cx="104" cy="146" rx="26" ry="29" fill="#ef7f24"/><ellipse cx="152" cy="146" rx="26" ry="29" fill="#ef7f24"/>
+                <ellipse cx="128" cy="146" rx="18" ry="30" fill="#ff9636"/>
+                <rect x="123" y="110" width="10" height="14" rx="4" fill="#5a3b1a"/>
+                <ellipse cx="50" cy="156" rx="34" ry="20" fill="#e9c46a"/>
+                <ellipse cx="36" cy="156" rx="14" ry="19" fill="#f2d27e"/><ellipse cx="64" cy="156" rx="14" ry="19" fill="#f2d27e"/>
+                <rect x="46" y="132" width="8" height="10" rx="3" fill="#5a3b1a"/>
+                <path d="M54 134 q10-12 22-8" stroke="#6f9a2e" stroke-width="3" fill="none" stroke-linecap="round"/></svg>`,
+
+            branch: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 190 140">
+                <path d="M0 6 C40 14 80 10 130 30 C150 38 166 52 176 70" stroke="#5a3a1c" stroke-width="7" fill="none" stroke-linecap="round"/>
+                <path d="M60 14 C70 30 72 46 66 60" stroke="#5a3a1c" stroke-width="4" fill="none" stroke-linecap="round"/>
+                <path d="M120 26 C118 44 124 58 136 70" stroke="#5a3a1c" stroke-width="4" fill="none" stroke-linecap="round"/>
+                <path transform="translate(66 58) rotate(170) scale(0.36) translate(-50 -100)" d="M50 0 L58 22 L72 14 L68 34 L92 30 L80 48 L98 58 L74 64 L80 82 L56 72 L54 100 L46 100 L44 72 L20 82 L26 64 L2 58 L20 48 L8 30 L32 34 L28 14 L42 22 Z" fill="#d9541e"/>
+                <path transform="translate(136 68) rotate(200) scale(0.34) translate(-50 -100)" d="M50 0 L58 22 L72 14 L68 34 L92 30 L80 48 L98 58 L74 64 L80 82 L56 72 L54 100 L46 100 L44 72 L20 82 L26 64 L2 58 L20 48 L8 30 L32 34 L28 14 L42 22 Z" fill="#f2a33a"/>
+                <path transform="translate(176 70) rotate(160) scale(0.3) translate(-50 -100)" d="M50 0 L58 22 L72 14 L68 34 L92 30 L80 48 L98 58 L74 64 L80 82 L56 72 L54 100 L46 100 L44 72 L20 82 L26 64 L2 58 L20 48 L8 30 L32 34 L28 14 L42 22 Z" fill="#a8322d"/>
+                <path transform="translate(30 12) rotate(190) scale(0.28) translate(-50 -100)" d="M50 0 L58 22 L72 14 L68 34 L92 30 L80 48 L98 58 L74 64 L80 82 L56 72 L54 100 L46 100 L44 72 L20 82 L26 64 L2 58 L20 48 L8 30 L32 34 L28 14 L42 22 Z" fill="#c27a2c"/>
+                <path transform="translate(98 22) rotate(175) scale(0.26) translate(-50 -100)" d="M50 0 L58 22 L72 14 L68 34 L92 30 L80 48 L98 58 L74 64 L80 82 L56 72 L54 100 L46 100 L44 72 L20 82 L26 64 L2 58 L20 48 L8 30 L32 34 L28 14 L42 22 Z" fill="#e8c35a"/></svg>`,
+
+            geese: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 170 84">
+                <g stroke="#2a1a0c" stroke-width="3.2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                <g class="bat-wing"><path d="M150 40 q-8-10 -16-2 q-8-8 -16 2"/></g>
+                <g class="bat-wing" style="animation-delay:-0.15s"><path d="M120 24 q-8-10 -16-2 q-8-8 -16 2"/><path d="M120 58 q-8-10 -16-2 q-8-8 -16 2"/></g>
+                <g class="bat-wing" style="animation-delay:-0.3s"><path d="M88 10 q-8-10 -16-2 q-8-8 -16 2"/><path d="M88 74 q-8-10 -16-2 q-8-8 -16 2"/></g>
+                </g></svg>`,
+
+            turkey: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-28 -8 190 164"><g class="turkey-bob">
+                <g transform="translate(66 88)">
+                <ellipse cx="0" cy="-44" rx="13" ry="44" fill="#a8322d" transform="rotate(-72)"/>
+                <ellipse cx="0" cy="-44" rx="13" ry="44" fill="#e8761e" transform="rotate(-48)"/>
+                <ellipse cx="0" cy="-44" rx="13" ry="44" fill="#f2a33a" transform="rotate(-24)"/>
+                <ellipse cx="0" cy="-44" rx="13" ry="44" fill="#a8322d" transform="rotate(0)"/>
+                <ellipse cx="0" cy="-44" rx="13" ry="44" fill="#e8761e" transform="rotate(24)"/>
+                <ellipse cx="0" cy="-44" rx="13" ry="44" fill="#f2a33a" transform="rotate(48)"/>
+                <ellipse cx="0" cy="-44" rx="13" ry="44" fill="#a8322d" transform="rotate(72)"/>
+                <g fill="#fff1d6" opacity="0.55">
+                <ellipse cx="0" cy="-76" rx="7" ry="8" transform="rotate(-72)"/><ellipse cx="0" cy="-76" rx="7" ry="8" transform="rotate(-48)"/>
+                <ellipse cx="0" cy="-76" rx="7" ry="8" transform="rotate(-24)"/><ellipse cx="0" cy="-76" rx="7" ry="8" transform="rotate(0)"/>
+                <ellipse cx="0" cy="-76" rx="7" ry="8" transform="rotate(24)"/><ellipse cx="0" cy="-76" rx="7" ry="8" transform="rotate(48)"/>
+                <ellipse cx="0" cy="-76" rx="7" ry="8" transform="rotate(72)"/></g></g>
+                <g stroke="#e8a33a" stroke-width="5" stroke-linecap="round" fill="none">
+                <path d="M62 120 L58 146 M58 146 l-8 4 M58 146 l6 5"/><path d="M84 120 L88 146 M88 146 l-6 5 M88 146 l8 4"/></g>
+                <ellipse cx="74" cy="100" rx="36" ry="30" fill="#6b3f1f"/>
+                <ellipse cx="66" cy="102" rx="20" ry="15" fill="#83512b"/>
+                <path d="M92 88 C98 74 100 62 106 54" stroke="#7a4a26" stroke-width="16" stroke-linecap="round" fill="none"/>
+                <ellipse cx="110" cy="52" rx="14" ry="15" fill="#8a5a33"/>
+                <path d="M122 50 L136 55 L122 60 Z" fill="#f2a33a"/>
+                <path d="M120 60 C124 70 122 80 116 84 C112 78 114 68 116 60 Z" fill="#d93b3b"/>
+                <circle cx="114" cy="47" r="4.5" fill="#ffffff"/><circle cx="115.5" cy="47" r="2.2" fill="#1a0f08"/>
+                </g></svg>`
+        };
+
         const BALLOON_COLORS = ['#ff5ca8', '#ffd166', '#b05cff', '#8ad8ff', '#ff8ec4'];
 
         function decorLayer(id) {
@@ -1015,6 +1161,16 @@
                 ground.push(`<div class="prop p-gifts">${PROPS.gift}</div>`);
                 ground.push(`<div class="prop p-gift-right">${PROPS.gift2}</div>`);
                 parts.push(`<div class="flyer f-sleigh">${PROPS.sleigh}</div>`);
+            }
+
+            if (theme === 'thanksgiving') {
+                hanging.push(`<div class="prop p-branch p-branch-l">${TG_PROPS.branch}</div>`);
+                hanging.push(`<div class="prop p-branch p-branch-r">${TG_PROPS.branch}</div>`);
+                parts.push(`<div class="flyer f-geese">${TG_PROPS.geese}</div>`);
+                parts.push(`<div class="flyer f-turkey">${TG_PROPS.turkey}</div>`);
+                ground.push(`<div class="prop p-cornucopia">${TG_PROPS.cornucopia}</div>`);
+                ground.push(`<div class="prop p-pie">${TG_PROPS.pie}</div>`);
+                ground.push(`<div class="prop p-harvest">${TG_PROPS.harvest}</div>`);
             }
 
             if (theme === 'birthday') {

@@ -385,7 +385,7 @@ export class SiteHub {
       if (incoming && Object.prototype.hasOwnProperty.call(incoming, key)) next[key] = incoming[key];
     }
     next.paymentMode = next.paymentMode === 'stripe' ? 'stripe' : 'streamlabs';
-    const THEMES = ['crystal', 'birthday', 'halloween', 'christmas'];
+    const THEMES = ['crystal', 'birthday', 'halloween', 'christmas', 'thanksgiving'];
     if (THEMES.indexOf(next.theme) === -1) next.theme = 'crystal';
     next.holdMinutes = Math.max(30, Math.min(1440, toInt(next.holdMinutes, 30)));
     next.currency = String(next.currency || 'usd').toLowerCase().slice(0, 3);

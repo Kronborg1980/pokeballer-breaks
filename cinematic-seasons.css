@@ -22,6 +22,13 @@ html[data-theme="christmas"]{
   --pbm-aurora-b:rgba(223,54,82,.13);
   --pbm-aurora-c:rgba(61,116,128,.11);
 }
+html[data-theme="thanksgiving"]{
+  --pbm-glint:#ffb85a;
+  --pbm-amber:#ffd889;
+  --pbm-aurora-a:rgba(242,150,48,.18);
+  --pbm-aurora-b:rgba(196,52,44,.15);
+  --pbm-aurora-c:rgba(120,104,30,.13);
+}
 html[data-theme="birthday"]{
   --pbm-glint:#ff90d4;
   --pbm-amber:#ffd77e;
@@ -78,16 +85,16 @@ html[data-theme="birthday"]{
 }
 
 /* Readable content keeps its normal hierarchy. The season colors the stage. */
-html:is([data-theme="halloween"],[data-theme="christmas"],[data-theme="birthday"]) main {
+html:is([data-theme="halloween"],[data-theme="christmas"],[data-theme="birthday"],[data-theme="thanksgiving"]) main {
   border-color:rgba(var(--glow-rgb),.32);
   background:linear-gradient(145deg,rgba(var(--spark-rgb),.045),transparent 32%),rgba(5,5,14,.95);
 }
-html:is([data-theme="halloween"],[data-theme="christmas"],[data-theme="birthday"]) .section-header {
+html:is([data-theme="halloween"],[data-theme="christmas"],[data-theme="birthday"],[data-theme="thanksgiving"]) .section-header {
   border-color:rgba(var(--glow-rgb),.4);
   background:linear-gradient(110deg,rgba(var(--glow-rgb),.11),rgba(var(--spark-rgb),.1));
   box-shadow:inset 0 1px 0 #ffffff12,0 9px 24px #0003;
 }
-html:is([data-theme="halloween"],[data-theme="christmas"],[data-theme="birthday"]) .hero-status-card {
+html:is([data-theme="halloween"],[data-theme="christmas"],[data-theme="birthday"],[data-theme="thanksgiving"]) .hero-status-card {
   background:linear-gradient(135deg,rgba(var(--glow-rgb),.13),transparent 70%),#0b0d1b;
 }
 html[data-theme="christmas"] .hero-status-card::after {
@@ -96,6 +103,7 @@ html[data-theme="christmas"] .hero-status-card::after {
 }
 html[data-theme="halloween"] .hero-status-card::after {background:linear-gradient(90deg,transparent,#c8a3ff,#ffad55,transparent)}
 html[data-theme="birthday"] .hero-status-card::after {background:linear-gradient(90deg,#ff9ad8,#ffe094,#98e9ed,#c4a4ff)}
+html[data-theme="thanksgiving"] .hero-status-card::after {background:linear-gradient(90deg,#c8362f,#f08a2e,#f7c45a,#8fae3a,#c8362f)}
 
 /* Two slow transforms only, and only on desktop. No flashing or blur layers. */
 @media(min-width:1000px) and (hover:hover) and (prefers-reduced-motion:no-preference) {
