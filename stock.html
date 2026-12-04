@@ -340,6 +340,13 @@
     font-size:1rem; font-weight:900; cursor:pointer;
   }
   .newitem:active{background:rgba(0,229,218,.08); border-color:var(--cyan);}
+  .newrow{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:12px;}
+  .newrow[hidden]{display:none;}
+  #ed-types .tt[hidden]{display:none;}
+  .newrow .newitem{margin-top:0;}
+  .newvault{color:#e883ff; border-color:rgba(213,0,255,.45);}
+  .newvault:active{background:rgba(213,0,255,.1); border-color:#d500ff;}
+  @media(max-width:360px){.newrow{grid-template-columns:1fr;}}
 
   .edit-btn{
     width:100%; margin-top:10px; padding:14px; border-radius:12px;
@@ -603,7 +610,10 @@
         <button class="refresh" type="button" id="refresh">Reload</button>
       </div>
 
-      <button class="newitem" type="button" id="new-item" hidden>+ Add a new item</button>
+      <div class="newrow" id="new-row" hidden>
+        <button class="newitem" type="button" id="new-item">+ Add a new item</button>
+        <button class="newitem newvault" type="button" id="new-vault">💎 Add to the Vault</button>
+      </div>
     </header>
 
     <div id="list" class="list"></div>
@@ -1513,7 +1523,7 @@ function setMode(on) {
   document.getElementById('mode-sub').textContent = advanced
     ? 'Change anything, or add something new.'
     : 'Tap the buttons. It saves by itself.';
-  document.getElementById('new-item').hidden = !advanced;
+  document.getElementById('new-row').hidden = !advanced;
   const foot = document.getElementById('foot-note');
   if (foot) foot.textContent = advanced
     ? 'Anything you change here goes straight to the website.'
@@ -1685,15 +1695,17 @@ const BREAKY = t => t === 'msrp' || t === 'bundle' || t === 'baller';
 
 function $(id) { return document.getElementById(id); }
 
-function openEditor(id) {
+// presetType lets the Vault button open the editor already set to a card.
+function openEditor(id, presetType) {
   edItem = id ? itemById(id) : null;
   const it = edItem || {};
-  edType = it.type || 'pack';
+  edType = it.type || presetType || 'pack';
+  const vaultStart = !edItem && VAULTY(edType);
   edHidden = !!it.hidden;
   edShots = Array.isArray(it.images) && it.images.length ? it.images.slice()
           : (it.image ? [it.image] : []);
 
-  $('ed-title').textContent = edItem ? 'Edit item' : 'Add a new item';
+  $('ed-title').textContent = edItem ? 'Edit item' : (vaultStart ? 'Add a card to the Vault' : 'Add a new item');
   $('ed-name').value = it.name || '';
   $('ed-desc').value = it.description || '';
   $('ed-price').value = it.price != null ? it.price : '';
@@ -1709,6 +1721,8 @@ function openEditor(id) {
   $('ed-grader').value = it.grader || 'PSA';
   $('ed-files').value = '';
 
+  // From the Vault button only the two Vault choices are offered.
+  document.querySelectorAll('#ed-types .tt').forEach(b => { b.hidden = vaultStart && !VAULTY(b.dataset.type); });
   setEdMsg('');
   paintType();
   paintVis();
@@ -1717,7 +1731,9 @@ function openEditor(id) {
 
   // A new item starts on "what is it"; an edit starts on the name.
   document.querySelectorAll('.sec').forEach(sec => {
-    const want = edItem ? sec.dataset.sec === 'text' : sec.dataset.sec === 'type';
+    const want = edItem ? sec.dataset.sec === 'text'
+      : vaultStart ? (sec.dataset.sec === 'type' || sec.dataset.sec === 'text')
+      : sec.dataset.sec === 'type';
     sec.classList.toggle('open', want);
   });
   paintSummaries();
@@ -1977,6 +1993,7 @@ $('ed-cancel').addEventListener('click', closeEditor);
 $('ed-x').addEventListener('click', closeEditor);
 edEl.addEventListener('click', ev => { if (ev.target === edEl) closeEditor(); });
 $('new-item').addEventListener('click', () => openEditor(null));
+$('new-vault').addEventListener('click', () => openEditor(null, 'slab'));
 
 /* ---------- login ---------- */
 function getToken() {
