@@ -1,0 +1,103 @@
+/* PBM BREAKS — Christmas dressing that also works on phones.
+   On phones and touch screens the window props (#decor) and the canvas
+   weather are switched off to keep scrolling smooth, which left the
+   Christmas theme with only a garland. Everything here is still CSS: no
+   canvas, no animated gradients. The only motion is one snow layer moved
+   with transform, which the GPU handles without repainting the page. */
+
+/* ---------- Christmas colours instead of purple and orange ---------- */
+html[data-theme="christmas"] .th-bundle,
+html[data-theme="christmas"] .th-slab {
+  --tube:#ff5464; color:#ff8a94; --e1:255,59,71; --e2:255,214,214;
+  --tier-fill:rgba(46,6,12,.88); border-color:rgba(255,59,71,.6);
+  background:linear-gradient(160deg,rgba(80,8,18,.6),rgba(26,3,7,.82));
+  box-shadow:0 0 40px rgba(255,59,71,.22),inset 0 2px 0 rgba(255,255,255,.2);
+}
+html[data-theme="christmas"] .th-pack,
+html[data-theme="christmas"] .th-msrp,
+html[data-theme="christmas"] .th-raw {
+  --tube:#3df0b0; color:#7ff5c8; --e1:46,230,168; --e2:214,255,238;
+  --tier-fill:rgba(4,36,26,.88); border-color:rgba(46,230,168,.55);
+  background:linear-gradient(160deg,rgba(6,60,42,.6),rgba(2,22,15,.82));
+  box-shadow:0 0 40px rgba(46,230,168,.2),inset 0 2px 0 rgba(255,255,255,.2);
+}
+/* The light strip under each section becomes a candy cane. */
+html[data-theme="christmas"] .tier-header::after {
+  height:4px;filter:none;box-shadow:0 0 12px rgba(255,59,71,.5);
+  background:repeating-linear-gradient(135deg,#ff3b47 0 9px,#fff6f0 9px 18px);
+}
+
+/* Cards: red and mint light instead of steel blue and purple. Gold
+   Baller cards keep their gold. */
+html[data-theme="christmas"] .neon-card-wrapper:not(.card-baller-bundle) {
+  --e1:255,59,71; --e2:46,230,168;
+}
+html[data-theme="christmas"] .rb-upcoming,
+html[data-theme="christmas"] .rb-purple {
+  background:repeating-linear-gradient(135deg,#d8202f 0 16px,#b5121f 16px 32px)!important;
+  color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.45);border-bottom-color:rgba(255,255,255,.5);
+}
+html[data-theme="christmas"] .rb-orange {
+  background:linear-gradient(90deg,#0c8a5d,#2ee6a8,#0c8a5d)!important;color:#02271a;text-shadow:none;
+}
+
+/* ---------- Snow on everything ---------- */
+html[data-theme="christmas"] main,
+html[data-theme="christmas"] .section-header { position:relative; }
+
+/* A rounded bank of snow sitting on the top edge, with drips below it. */
+html[data-theme="christmas"] main::before,
+html[data-theme="christmas"] .section-header::before {
+  content:"";position:absolute;z-index:5;pointer-events:none;
+  top:-9px;left:34px;right:34px;height:22px;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='13' viewBox='0 0 60 13'%3E%3Cpath d='M0 0H60V2C56 2 55 9 51 9C47 9 47 3 41 3C36 3 36 12 31 12C26 12 27 4 21 4C16 4 16 7 11 7C6 7 6 2 0 2Z' fill='%23f4fbff'/%3E%3C/svg%3E") repeat-x 0 9px / 60px 13px,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 14' preserveAspectRatio='none'%3E%3Cpath d='M0 14C6 6 18 4 34 5C70 0 130 0 166 5C182 4 194 6 200 14Z' fill='%23ffffff'/%3E%3C/svg%3E") no-repeat 0 0 / 100% 12px;
+  filter:drop-shadow(0 2px 2px rgba(0,0,0,.35));
+}
+html[data-theme="christmas"] .section-header::before { left:40px;right:40px;top:-8px; }
+
+/* Cards and section banners clip their edges, so their snow hangs just
+   inside the top edge, like snow on a roof. */
+html[data-theme="christmas"] .neon-card-wrapper::after,
+html[data-theme="christmas"] .tier-header::before {
+  content:"";position:absolute;z-index:9;pointer-events:none;
+  top:0;left:0;right:0;height:10px;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='15' viewBox='0 0 60 15'%3E%3Cpath d='M0 0H60V4C56 4 55 11 51 11C47 11 47 5 41 5C36 5 36 14 31 14C26 14 27 6 21 6C16 6 16 9 11 9C6 9 6 4 0 4Z' fill='%23f4fbff'/%3E%3C/svg%3E") repeat-x 0 0 / 60px 10px;
+  filter:drop-shadow(0 2px 1px rgba(0,0,0,.3));
+}
+
+/* ---------- A greeting under the sign ---------- */
+html[data-theme="christmas"] header::after {
+  content:"✦ Merry Christmas ✦";display:block;margin:4px auto 0;
+  font-family:'Tilt Neon','Inter',sans-serif;font-size:clamp(1.05rem,4.6vw,1.6rem);
+  letter-spacing:3px;color:#fff;text-align:center;
+  text-shadow:0 0 4px #fff,0 0 12px #ff3b47,0 0 26px #ff3b47;
+}
+
+/* ---------- Phones and touch screens only ---------- */
+@media (max-width:768px),(hover:none),(pointer:coarse) {
+  /* Falling snow: two tiles of flakes, moved down by exactly one tile
+     height, so the loop is seamless. Transform only — no repaint. */
+  html[data-theme="christmas"] body::after {
+    content:"";position:fixed;left:0;right:0;top:-300px;height:calc(100% + 300px);
+    z-index:4;pointer-events:none;will-change:transform;opacity:.75;
+    background:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='300'%3E%3Cg fill='%23ffffff'%3E%3Ccircle cx='18' cy='22' r='2.6'/%3E%3Ccircle cx='96' cy='60' r='2'/%3E%3Ccircle cx='170' cy='18' r='2.8'/%3E%3Ccircle cx='214' cy='96' r='2.2'/%3E%3Ccircle cx='52' cy='130' r='2.8'/%3E%3Ccircle cx='140' cy='150' r='2.4'/%3E%3Ccircle cx='200' cy='210' r='2.9'/%3E%3Ccircle cx='30' cy='232' r='2.2'/%3E%3Ccircle cx='110' cy='262' r='2.7'/%3E%3C/g%3E%3C/svg%3E") 0 0 / 240px 300px,
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='150'%3E%3Cg fill='%23e6f6ff' opacity='.7'%3E%3Ccircle cx='12' cy='40' r='1.3'/%3E%3Ccircle cx='70' cy='12' r='1.5'/%3E%3Ccircle cx='130' cy='58' r='1.2'/%3E%3Ccircle cx='44' cy='98' r='1.5'/%3E%3Ccircle cx='104' cy='124' r='1.3'/%3E%3Ccircle cx='150' cy='110' r='1.1'/%3E%3C/g%3E%3C/svg%3E") 40px 0 / 160px 150px;
+    animation:pbmSnowFall 24s linear infinite;
+  }
+  @keyframes pbmSnowFall { from { transform:translate3d(0,0,0); } to { transform:translate3d(0,300px,0); } }
+
+  /* A little winter scene at the foot of the page: tree, presents and a
+     snowman on a bank of snow. */
+  html[data-theme="christmas"] footer { padding-bottom:0; }
+  html[data-theme="christmas"] footer::after {
+    content:"";display:block;height:132px;margin-top:22px;
+    background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 390 132' preserveAspectRatio='xMidYMax meet'%3E%3Crect x='56' y='92' width='14' height='18' fill='%235a3a1c'/%3E%3Cpath d='M63 44L94 94H32Z' fill='%231d6b3c'/%3E%3Cpath d='M63 24L88 66H38Z' fill='%23237a45'/%3E%3Cpath d='M63 8L82 40H44Z' fill='%231d6b3c'/%3E%3Cpath d='M63 0l3 7h7l-6 4 2 7-6-4-6 4 2-7-6-4h7Z' fill='%23ffcf6b'/%3E%3Ccircle cx='52' cy='80' r='4' fill='%23ff3b47'/%3E%3Ccircle cx='76' cy='86' r='4' fill='%23ffcf6b'/%3E%3Ccircle cx='66' cy='56' r='3.5' fill='%232ee6a8'/%3E%3Ccircle cx='56' cy='34' r='3' fill='%23ff3b47'/%3E%3Crect x='100' y='88' width='30' height='24' rx='3' fill='%23c62833'/%3E%3Crect x='112' y='88' width='6' height='24' fill='%23ffcf6b'/%3E%3Crect x='100' y='97' width='30' height='5' fill='%23ffcf6b'/%3E%3Crect x='134' y='96' width='22' height='16' rx='3' fill='%232ee6a8'/%3E%3Crect x='143' y='96' width='4' height='16' fill='%23ff3b47'/%3E%3Ccircle cx='318' cy='92' r='18' fill='%23f4fbff'/%3E%3Ccircle cx='318' cy='62' r='13' fill='%23f4fbff'/%3E%3Ccircle cx='313' cy='59' r='1.8' fill='%231a1024'/%3E%3Ccircle cx='323' cy='59' r='1.8' fill='%231a1024'/%3E%3Cpath d='M318 63l9 2-9 2Z' fill='%23f2852e'/%3E%3Cpath d='M305 72h26v5h-26Z' fill='%23ff3b47'/%3E%3Cpath d='M326 74h5v12h-5Z' fill='%23ff3b47'/%3E%3Crect x='307' y='38' width='22' height='12' rx='2' fill='%231a1024'/%3E%3Crect x='302' y='48' width='32' height='4' rx='2' fill='%231a1024'/%3E%3Cpath d='M0 116C40 104 80 108 120 112C170 116 220 102 270 106C320 110 360 102 390 108V132H0Z' fill='%23eaf4ff'/%3E%3Cpath d='M0 124C60 116 120 122 190 120C260 118 320 124 390 118V132H0Z' fill='%23ffffff'/%3E%3C/svg%3E") no-repeat center bottom / auto 100%;
+  }
+}
+
+@media (prefers-reduced-motion:reduce) {
+  html[data-theme="christmas"] body::after { animation:none; }
+}
