@@ -1335,6 +1335,9 @@
             let btnHTML;
             const btnClass = isSlab ? 'buy-btn' : (isCustom ? 'buy-btn custom-btn' : 'buy-btn raw-btn');
             if (isEnded) btnHTML = '<div class="buy-btn sold-out">SOLD OUT</div>';
+            // Custom cards are bought like a bundle: the main page's checkout
+            // (Streamlabs or Stripe, whichever the admin has switched on).
+            else if (isCustom) btnHTML = `<a href="index.html?buy=${encodeURIComponent(item.id)}" class="${btnClass}" onclick="trackClick('${id}')"><span>BUY NOW</span><span class="btn-subtext">Same checkout as the bundles</span></a>`;
             else if (item.googleFormLink) btnHTML = `<a href="${esc(item.googleFormLink)}" target="_blank" rel="noopener" class="${btnClass}" onclick="trackClick('${id}')"><span>ENTER FOR A CHANCE</span><span class="btn-subtext">Only pay if picked on the wheel</span></a>`;
             else btnHTML = '<div class="buy-btn sold-out" style="background:#555;border-color:#777;">COMING SOON</div>';
 

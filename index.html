@@ -2078,9 +2078,19 @@
                 one: 'spot', many: 'spots', stock: 'Break Spots',
                 icon: 'ph-spinner-ball', title: 'BREAK SPOTS', tagline: 'Live break spots · shipping included',
                 tag: 'BREAK SPOTS', perk: 'Break spots', btnText: 'BUY SPOTS', btnSub: 'Choose how many spots'
+            },
+            // Mike's handmade cards. They are listed in the Vault, but bought
+            // through this page's checkout, exactly like a bundle.
+            cards: {
+                one: 'card', many: 'cards', stock: 'Cards in stock',
+                icon: 'ph-paint-brush', title: 'CUSTOM CARDS', tagline: 'Handmade by Pokeballer Mike',
+                tag: 'CUSTOM CARD', perk: 'Handmade', btnText: 'BUY NOW', btnSub: 'Choose how many cards'
             }
         };
-        function unitsOf(item) { return UNIT_LABELS[item && item.stockLabelType] || UNIT_LABELS.packs; }
+        function unitsOf(item) {
+            if (item && item.type === 'custom') return UNIT_LABELS.cards;
+            return UNIT_LABELS[item && item.stockLabelType] || UNIT_LABELS.packs;
+        }
         function unitWord(item, n) {
             const u = unitsOf(item);
             return n === 1 ? u.one : u.many;
@@ -2367,6 +2377,7 @@
 
                 items.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
                 window.storeItems = items;
+                openCheckoutFromLink();
 
                 const groups = { baller: [], bundle: [], msrp: [], pack: [] };
                 items.forEach(item => {
@@ -2634,6 +2645,20 @@
 
             refreshQtyUI();
             document.getElementById('checkoutModal').style.display = 'flex';
+        }
+
+        // The Vault's BUY NOW button sends buyers here as index.html?buy=<id>,
+        // so custom cards use this exact checkout. Opens once, then tidies the URL.
+        const BUY_ON_LOAD = new URLSearchParams(location.search).get('buy');
+        let buyLinkHandled = false;
+        function openCheckoutFromLink() {
+            if (!BUY_ON_LOAD || buyLinkHandled) return;
+            buyLinkHandled = true;
+            history.replaceState({}, '', location.origin + location.pathname);
+            const item = window.storeItems.find(i => String(i.id) === BUY_ON_LOAD);
+            if (!item || item.hidden || item.type !== 'custom') return;
+            if (toInt(item.stock) <= 0) { alert('Sorry, this card has just sold out.'); return; }
+            openCheckout(item.id);
         }
 
         function closeCheckout() {

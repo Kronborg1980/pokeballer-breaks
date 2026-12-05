@@ -942,7 +942,7 @@ export default {
         const catalogue = await hubCall(env, { op: 'catalog.get' });
         if (!Array.isArray(catalogue.items)) throw new Error('Catalogue unavailable');
         const items = catalogue.items;
-        const packs = items.filter(i => i.type === 'pack');
+        const packs = items.filter(i => usesDesk(i.type));
         await Promise.all(packs.map(async p => {
           try {
             const st = await deskCall(env, p.id, {
@@ -982,7 +982,7 @@ export default {
 
         await KV.put(itemId, JSON.stringify(newItem));
         await hubCall(env, { op: 'catalog.put', item: newItem });
-        if (newItem.type === 'pack') {
+        if (usesDesk(newItem.type)) {
           await deskCall(env, itemId, { op: 'sync', type: 'pack', stock: newItem.stock, minBuy: limits.minBuy, maxBuy: limits.maxBuy });
         }
         return new Response(JSON.stringify({ success: true, item: newItem }), { headers });
@@ -1016,7 +1016,7 @@ export default {
 
         await KV.put(itemId, JSON.stringify(updatedItem));
         await hubCall(env, { op: 'catalog.put', item: updatedItem });
-        if (updatedItem.type === 'pack') {
+        if (usesDesk(updatedItem.type)) {
           await deskCall(env, itemId, { op: 'sync', type: 'pack', stock: updatedItem.stock, minBuy: limits.minBuy, maxBuy: limits.maxBuy });
         }
         return new Response(JSON.stringify({ success: true, item: updatedItem }), { headers });
@@ -1298,7 +1298,7 @@ async function vetOrderRequest(env, KV, data) {
   const item = await KV.get(itemId, 'json');
   if (!item) return { error: 'That item is no longer available.', code: 404 };
   if (item.hidden) return { error: 'That item is not on sale.', code: 403 };
-  if (item.type !== 'pack') return { error: 'That item is not bought through this checkout.', code: 400 };
+  if (!usesDesk(item.type)) return { error: 'That item is not bought through this checkout.', code: 400 };
 
   const nowMs = Date.now();
   const goLiveMs = centralToMs(item.goLiveTime);
@@ -1344,15 +1344,20 @@ function unitWordFor(kind, n) {
   const map = {
     packs: ['pack', 'packs'],
     bundles: ['bundle', 'bundles'],
-    spots: ['spot', 'spots']
+    spots: ['spot', 'spots'],
+    cards: ['card', 'cards']
   };
   const pair = map[kind] || map.packs;
   return toInt(n, 2) === 1 ? pair[0] : pair[1];
 }
 
 // A pack with no max set becomes 10, never unlimited.
+/* Packs and Mike's handmade custom cards are sold through the same
+   checkout (Streamlabs or Stripe) and the same stock desk. */
+function usesDesk(type) { return type === 'pack' || type === 'custom'; }
+
 function normaliseLimits(body) {
-  if (body.type !== 'pack') return { minBuy: null, maxBuy: null };
+  if (!usesDesk(body.type)) return { minBuy: null, maxBuy: null };
   const min = Math.max(1, toInt(body.minBuy, 1));
   const maxRaw = toInt(body.maxBuy, 0);
   const max = Math.max(min, maxRaw > 0 ? maxRaw : 10);

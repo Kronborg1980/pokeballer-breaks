@@ -1013,7 +1013,7 @@
             document.getElementById('pack-limits-container').style.display = isPack ? 'block' : 'none';
             document.getElementById('pack-display-container').style.display = isPack ? 'block' : 'none';
             paintPackDisplayPreview();
-            document.getElementById('payment-link-container').style.display = isPack ? 'none' : 'block';
+            document.getElementById('payment-link-container').style.display = (isPack || selectedType === 'custom') ? 'none' : 'block';
 
             // Stock wording follows the "Stock Text Display" dropdown
             const kind = document.getElementById('stock-label-type').value;
@@ -1235,11 +1235,11 @@
                 const desc = document.getElementById('item-description').value;
                 const price = Number(document.getElementById('item-price').value);
                 const stock = toInt(document.getElementById('item-stock').value, 1);
-                const stockLabelType = document.getElementById('stock-label-type').value;
+                const stockLabelType = type === 'custom' ? 'cards' : document.getElementById('stock-label-type').value;
 
                 const minBuy = type === 'pack' ? toInt(document.getElementById('item-min-buy').value, 1) : null;
                 const maxBuy = type === 'pack' ? toInt(document.getElementById('item-max-buy').value, 10) : null;
-                const form = type === 'pack' ? '' : document.getElementById('item-google-form-link').value;
+                const form = (type === 'pack' || type === 'custom') ? '' : document.getElementById('item-google-form-link').value;
 
                 const fileInput = document.getElementById('item-image');
                 let imagesArray = editingId ? [...currentImages] : [];

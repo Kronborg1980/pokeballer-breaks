@@ -1056,7 +1056,7 @@ function chipsFor(item) {
   else if (stock <= 0) out.push('<span class="chip out">Sold out</span>');
   else out.push('<span class="chip live">On the site</span>');
   // Everything except packs needs a link, or the site shows COMING SOON.
-  if (item.type !== 'pack' && !item.googleFormLink) {
+  if (item.type !== 'pack' && item.type !== 'custom' && !item.googleFormLink) {
     out.push('<span class="chip nolink">No link</span>');
   }
   return out.join('');
@@ -1691,6 +1691,8 @@ let edHidden = false;
 let edShots = [];
 
 const PACKY = t => t === 'pack';
+// Custom cards sell through the bundle checkout, so they never need a form link.
+const NOLINK = t => t === 'pack' || t === 'custom';
 const VAULTY = t => t === 'slab' || t === 'raw' || t === 'custom';
 const BREAKY = t => t === 'msrp' || t === 'bundle' || t === 'baller';
 
@@ -1779,7 +1781,7 @@ function paintType() {
   };
   show('limits', PACKY(edType));
   $('ed-pack-display-container').hidden = !PACKY(edType);
-  show('link', !PACKY(edType));
+  show('link', !NOLINK(edType));
   // A handmade card has no grader or condition, so it skips this section.
   show('card', edType === 'slab' || edType === 'raw');
 
@@ -1937,9 +1939,9 @@ async function saveEditor() {
     description: $('ed-desc').value.trim(),
     price: isFinite(price) ? price : 0,
     stock,
-    stockLabelType: PACKY(edType) ? $('ed-labeltype').value : (edItem ? edItem.stockLabelType || 'packs' : 'packs'),
+    stockLabelType: PACKY(edType) ? $('ed-labeltype').value : edType === 'custom' ? 'cards' : (edItem ? edItem.stockLabelType || 'packs' : 'packs'),
     displayTier: PACKY(edType) ? $('ed-display-tier').value : 'pack',
-    googleFormLink: PACKY(edType) ? '' : link,
+    googleFormLink: NOLINK(edType) ? '' : link,
     image: edShots[0] || '',
     images: edShots,
     hidden: edHidden,
@@ -1975,7 +1977,7 @@ async function saveEditor() {
     }
 
     const wasNew = !edItem;
-    const missingLink = !PACKY(edType) && !link;
+    const missingLink = !NOLINK(edType) && !link;
     closeEditor();
     await load();
     stateEl.insertAdjacentHTML('afterbegin',
