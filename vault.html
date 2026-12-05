@@ -205,6 +205,16 @@
         .rb-ace .avail-dot { background: #003318; box-shadow: 0 0 10px rgba(0,50,25,0.9); }
         .rb-raw { background-image: linear-gradient(90deg, #00c98a, #00fff2, #7dfff0, #00c98a); color: #002a1c; text-shadow: none; }
         .rb-raw .avail-dot { background: #003a28; box-shadow: 0 0 10px rgba(0,60,40,0.9); }
+        /* Custom cards: handmade by Mike, warm coral so they never pass for a pull. */
+        .rb-custom { background-image: linear-gradient(90deg, #ff5f8f, #ffb36b, #ffd9a8, #ff5f8f); color: #3a0716; text-shadow: none; }
+        .rb-custom .avail-dot { background: #5a0f24; box-shadow: 0 0 10px rgba(90,15,36,0.9); }
+        .tag-custom { background: rgba(60,10,26,0.85); border: 1px solid #ff7a9c; color: #fff; text-shadow: 0 1px 3px #000; box-shadow: 0 0 15px rgba(255,122,156,0.35); }
+        .perk-custom { background: rgba(255,122,156,0.1); border: 1px solid rgba(255,122,156,0.55); color: #ffb1c4; }
+        .th-custom { --tube: #ff7a9c; color: #ff9fb8; border-color: rgba(255,122,156,0.55); background: linear-gradient(160deg, rgba(60,10,26,0.55), rgba(22,4,10,0.75)); box-shadow: 0 0 45px rgba(255,122,156,0.22), inset 0 2px 0 rgba(255,255,255,0.2); }
+        .card-custom-tier { --tube: #ff7a9c; }
+        .card-custom-tier .price { color: #ffb36b; }
+        .custom-btn { background: linear-gradient(90deg, #ff5f8f, #ffb36b) !important; color: #3a0716 !important; text-shadow: none !important; box-shadow: 0 10px 30px rgba(255,122,156,0.35), inset 0 2px 0 rgba(255,255,255,0.5) !important; }
+        .custom-btn .btn-subtext { color: #5a0f24 !important; text-shadow: none !important; }
         .avail-dot { width: 10px; height: 10px; border-radius: 50%; background: #fff; box-shadow: 0 0 12px #fff, 0 0 25px #fff; animation: dotBlink 1s ease-in-out infinite; }
         @keyframes dotBlink { 0%,100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.35; transform: scale(0.7); } }
         .card-avail { --lg: 213,0,255; animation: availGlow 1.8s ease-in-out infinite alternate; }
@@ -382,6 +392,8 @@
         }
         .th-slab { --e1: 213,0,255; --e2: 255,106,213; --tier-fill: rgba(28,4,38,0.86); }
         .th-raw  { --e1: 0,255,157; --e2: 0,201,255;   --tier-fill: rgba(3,28,20,0.86); }
+        .th-custom { --e1: 255,122,156; --e2: 255,179,107; --tier-fill: rgba(40,6,18,0.86); }
+        .card-custom-tier { --e1: 255,122,156; --e2: 255,179,107; --edge-dur: 8.5s; }
 
         .buy-btn {
             border: 2px solid transparent;
@@ -663,7 +675,7 @@
 @media(hover:hover) and (pointer:fine){.pbm-spotlight:hover::after{opacity:1}}
 @media(prefers-reduced-motion:reduce){.pbm-motion-list > *{animation:none!important}.pbm-spotlight::after{transition:none!important}}
 </style>
-    <link rel="stylesheet" href="season-dressing.css?v=20261204-xmas">
+    <link rel="stylesheet" href="season-dressing.css?v=20261205-custom">
 </head>
 <body>
     <div class="grain"></div>
@@ -1273,7 +1285,9 @@
         function buildVaultCard(item) {
             const id = esc(item.id);
             const isSlab = item.type === 'slab';
+            const isCustom = item.type === 'custom';
             let tagClass = 'tag-raw', wrapperClass = 'card-raw-tier', tagText = '<i class="ph-fill ph-cards"></i> RAW CARD', ribbonClass = 'rb-raw';
+            if (isCustom) { tagClass = 'tag-custom'; wrapperClass = 'card-custom-tier'; tagText = '<i class="ph-fill ph-paint-brush"></i> HANDMADE'; ribbonClass = 'rb-custom'; }
 
             if (isSlab) {
                 wrapperClass = '';
@@ -1312,12 +1326,14 @@
                 conditionHTML = `<div class="cond-badge${posClass}" style="color:${color};border:1px solid ${color};${extraStyle}">⭐ ${esc(item.condition)}</div>`;
             }
 
-            const perks = isSlab
+            const perks = isCustom
+                ? '<span class="perk perk-custom"><i class="ph-fill ph-paint-brush"></i> One of a kind</span><span class="perk perk-ship"><i class="ph-fill ph-truck"></i> Free shipping</span>'
+                : isSlab
                 ? '<span class="perk perk-wheel"><i class="ph-fill ph-spinner-ball"></i> Wheel pick</span><span class="perk perk-ship"><i class="ph-fill ph-truck"></i> Free shipping</span>'
                 : '<span class="perk perk-raw"><i class="ph-fill ph-magnifying-glass"></i> Fresh pull</span><span class="perk perk-ship"><i class="ph-fill ph-truck"></i> Free shipping</span>';
 
             let btnHTML;
-            const btnClass = isSlab ? 'buy-btn' : 'buy-btn raw-btn';
+            const btnClass = isSlab ? 'buy-btn' : (isCustom ? 'buy-btn custom-btn' : 'buy-btn raw-btn');
             if (isEnded) btnHTML = '<div class="buy-btn sold-out">SOLD OUT</div>';
             else if (item.googleFormLink) btnHTML = `<a href="${esc(item.googleFormLink)}" target="_blank" rel="noopener" class="${btnClass}" onclick="trackClick('${id}')"><span>ENTER FOR A CHANCE</span><span class="btn-subtext">Only pay if picked on the wheel</span></a>`;
             else btnHTML = '<div class="buy-btn sold-out" style="background:#555;border-color:#777;">COMING SOON</div>';
@@ -1365,14 +1381,15 @@
 
                 items.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
 
-                const slabs = [], raws = [];
+                const slabs = [], raws = [], customs = [];
                 items.forEach(item => {
                     if (!item || item.hidden) return;
                     if (item.type === 'slab') slabs.push(item);
                     else if (item.type === 'raw') raws.push(item);
+                    else if (item.type === 'custom') customs.push(item);
                 });
 
-                if (slabs.length === 0 && raws.length === 0) {
+                if (slabs.length === 0 && raws.length === 0 && customs.length === 0) {
                     sections.innerHTML = `<div class="store-grid"><div class="locked-card"><h2>The Vault is locked</h2><p>No singles or slabs are listed right now. Check back soon — fresh pulls land here after every break.</p></div></div>`;
                     return;
                 }
@@ -1397,6 +1414,14 @@
                             <div class="tier-tagline">Fresh pulls straight from the breaks</div>
                         </div>
                         <div class="${gridClass(raws)}">${raws.map(buildVaultCard).join('')}</div>`;
+                }
+                if (customs.length > 0) {
+                    html += `
+                        <div class="tier-header th-custom">
+                            <div class="tier-title"><i class="ph-fill ph-paint-brush"></i> CUSTOM CARDS <i class="ph-fill ph-paint-brush"></i></div>
+                            <div class="tier-tagline">Handmade by Pokeballer Mike · one of a kind</div>
+                        </div>
+                        <div class="${gridClass(customs)}">${customs.map(buildVaultCard).join('')}</div>`;
                 }
 
                 sections.innerHTML = html;

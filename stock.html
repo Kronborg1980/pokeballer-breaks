@@ -685,6 +685,7 @@
                 <button class="tt" type="button" data-type="baller"><span class="tt-i">👑</span><span class="tt-n">Baller bundle</span><span class="tt-s">Premium spots</span></button>
                 <button class="tt" type="button" data-type="slab"><span class="tt-i">🔍</span><span class="tt-n">Graded slab</span><span class="tt-s">Vault</span></button>
                 <button class="tt" type="button" data-type="raw"><span class="tt-i">🃏</span><span class="tt-n">Raw card</span><span class="tt-s">Vault</span></button>
+                <button class="tt" type="button" data-type="custom"><span class="tt-i">🎨</span><span class="tt-n">Custom card</span><span class="tt-s">Handmade · Vault</span></button>
               </div>
               <div id="ed-pack-display-container" class="ed-display-container" hidden>
                 <label for="ed-display-tier">🎨 Where should this pack appear?</label>
@@ -916,7 +917,7 @@ function toInt(n, fallback) {
 // Say "packs", "bundles", "spots" or "cards" the way the item itself is set up.
 function unitFor(item, n) {
   let one = 'pack', many = 'packs';
-  if (item.type === 'slab' || item.type === 'raw') { one = 'card'; many = 'cards'; }
+  if (item.type === 'slab' || item.type === 'raw' || item.type === 'custom') { one = 'card'; many = 'cards'; }
   else if (item.type === 'msrp' || item.type === 'bundle' || item.type === 'baller') { one = 'spot'; many = 'spots'; }
   else if (item.stockLabelType === 'bundles') { one = 'bundle'; many = 'bundles'; }
   else if (item.stockLabelType === 'spots') { one = 'spot'; many = 'spots'; }
@@ -925,7 +926,7 @@ function unitFor(item, n) {
 
 function typeLabel(t) {
   return { msrp: 'MSRP break', bundle: 'Bundle break', baller: 'Baller bundle',
-           pack: 'Packs', slab: 'Graded slab', raw: 'Raw card' }[t] || 'Item';
+           pack: 'Packs', slab: 'Graded slab', raw: 'Raw card', custom: 'Custom card' }[t] || 'Item';
 }
 
 /* ---------- load ---------- */
@@ -1690,7 +1691,7 @@ let edHidden = false;
 let edShots = [];
 
 const PACKY = t => t === 'pack';
-const VAULTY = t => t === 'slab' || t === 'raw';
+const VAULTY = t => t === 'slab' || t === 'raw' || t === 'custom';
 const BREAKY = t => t === 'msrp' || t === 'bundle' || t === 'baller';
 
 function $(id) { return document.getElementById(id); }
@@ -1779,7 +1780,8 @@ function paintType() {
   show('limits', PACKY(edType));
   $('ed-pack-display-container').hidden = !PACKY(edType);
   show('link', !PACKY(edType));
-  show('card', VAULTY(edType));
+  // A handmade card has no grader or condition, so it skips this section.
+  show('card', edType === 'slab' || edType === 'raw');
 
   $('row-cond').hidden = edType !== 'raw';
   $('row-grader').hidden = edType !== 'slab';

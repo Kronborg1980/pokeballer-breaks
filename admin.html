@@ -69,6 +69,9 @@
         .tier-tile.selected.tt-pack { border-color: var(--orange); box-shadow: 0 0 22px rgba(255,153,0,0.45); background: rgba(255,153,0,0.08); }
         .tier-tile.selected.tt-slab { border-color: var(--purple); box-shadow: 0 0 22px rgba(213,0,255,0.45); background: rgba(213,0,255,0.08); }
         .tier-tile.selected.tt-raw { border-color: var(--green); box-shadow: 0 0 22px rgba(0,255,157,0.4); background: rgba(0,255,157,0.08); }
+        .tt-custom i, .tt-custom .t-name { color: #ff7a9c; }
+        .tier-tile.selected.tt-custom { border-color: #ff7a9c; box-shadow: 0 0 22px rgba(255,122,156,0.45); background: rgba(255,122,156,0.08); }
+        .b-custom { background: #3a1a26; color: #ff7a9c; border: 1px solid #ff7a9c; }
         .group-label { font-size: 0.7rem; font-weight: 800; letter-spacing: 2px; text-transform: uppercase; color: var(--dim); margin: 0 0 8px 2px; }
 
         /* ---------- QUICK CLOSE CHIPS ---------- */
@@ -694,6 +697,9 @@
                     <div class="tier-tile tt-raw" data-type="raw" tabindex="0" role="button">
                         <i class="ph-fill ph-cards"></i><span class="t-name">Raw card</span><span class="t-sub">Single, ungraded</span>
                     </div>
+                    <div class="tier-tile tt-custom" data-type="custom" tabindex="0" role="button">
+                        <i class="ph-fill ph-paint-brush"></i><span class="t-name">Custom card</span><span class="t-sub">Handmade by Mike</span>
+                    </div>
                 </div>
 
                 <div id="pack-display-container" style="display:none;">
@@ -844,6 +850,7 @@
                     <button class="inv-tab" onclick="switchTab('breaks', this)"><i class="ph-fill ph-monitor-play"></i> Breaks</button>
                     <button class="inv-tab" onclick="switchTab('slabs', this)"><i class="ph-fill ph-certificate"></i> Slabs</button>
                     <button class="inv-tab" onclick="switchTab('raw', this)"><i class="ph-fill ph-cards"></i> Raw</button>
+                    <button class="inv-tab" onclick="switchTab('custom', this)"><i class="ph-fill ph-paint-brush"></i> Custom</button>
                 </div>
             </div>
 
@@ -1335,9 +1342,10 @@
             const now = Date.now();
 
             const filteredItems = allItems.filter(item => {
-                if (currentTab === 'breaks' && (item.type === 'slab' || item.type === 'raw')) return false;
+                if (currentTab === 'breaks' && (item.type === 'slab' || item.type === 'raw' || item.type === 'custom')) return false;
                 if (currentTab === 'slabs' && item.type !== 'slab') return false;
                 if (currentTab === 'raw' && item.type !== 'raw') return false;
+                if (currentTab === 'custom' && item.type !== 'custom') return false;
                 const searchStr = `${item.name || ''} ${item.grader || ''} ${item.condition || ''} ${item.type || ''}`.toLowerCase();
                 if (searchQuery && !searchStr.includes(searchQuery)) return false;
                 return true;
@@ -1356,6 +1364,7 @@
                 else if (item.type === 'pack') { badgeClass = 'b-pack'; badgeText = '<i class="ph-fill ph-package"></i> PACK'; }
                 else if (item.type === 'slab') { badgeClass = 'b-slab'; badgeText = `🔍 ${esc(item.grader || 'SLAB')}`; }
                 else if (item.type === 'raw') { badgeClass = 'b-raw'; badgeText = '🃏 RAW'; }
+                else if (item.type === 'custom') { badgeClass = 'b-custom'; badgeText = '🎨 CUSTOM'; }
 
                 const hiddenBadge = item.hidden ? '<span class="badge b-hidden"><i class="ph-fill ph-eye-slash"></i> HIDDEN</span>' : '';
                 const displayBadge = item.type === 'pack' && ['msrp','bundle','baller'].includes(item.displayTier)

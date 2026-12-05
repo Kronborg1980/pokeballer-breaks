@@ -21,6 +21,13 @@ html[data-theme="christmas"] .th-raw {
   background:linear-gradient(160deg,rgba(6,60,42,.6),rgba(2,22,15,.82));
   box-shadow:0 0 40px rgba(46,230,168,.2),inset 0 2px 0 rgba(255,255,255,.2);
 }
+/* Handmade cards: gold-and-cream gift wrap so they stay apart from slabs and raws. */
+html[data-theme="christmas"] .th-custom {
+  --tube:#ffcf5a; color:#ffe39a; --e1:255,207,90; --e2:255,246,226;
+  --tier-fill:rgba(40,26,4,.88); border-color:rgba(255,207,90,.55);
+  background:linear-gradient(160deg,rgba(70,44,6,.6),rgba(24,14,2,.82));
+  box-shadow:0 0 40px rgba(255,207,90,.2),inset 0 2px 0 rgba(255,255,255,.2);
+}
 /* The light strip under each section becomes a candy cane. */
 html[data-theme="christmas"] .tier-header::after {
   height:4px;filter:none;box-shadow:0 0 12px rgba(255,59,71,.5);
