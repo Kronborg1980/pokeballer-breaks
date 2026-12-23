@@ -396,3 +396,7 @@ main > .section-header:first-child,
 .pbm-steps span { display: block; font-size: 0.92rem; color: rgba(225,228,245,0.72); }
 .pbm-steps a { color: #fff; text-decoration: underline; text-decoration-color: rgba(var(--glow-rgb),0.7); text-underline-offset: 3px; }
 @media (max-width: 860px) { .pbm-steps { grid-template-columns: 1fr; } .pbm-how { margin-top: 3rem; } }
+@media (max-width: 420px) {
+    .pbm-greeting { font-size: 1.04rem; gap: 8px; }
+    .pbm-greeting::before, .pbm-greeting::after { width: 16px; }
+}
