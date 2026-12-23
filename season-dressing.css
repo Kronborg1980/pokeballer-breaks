@@ -108,3 +108,163 @@ html[data-theme="christmas"] header::after {
 @media (prefers-reduced-motion:reduce) {
   html[data-theme="christmas"] body::after { animation:none; }
 }
+
+
+/* ==========================================================================
+   NEW YEAR — the same hand-drawn party style as the other seasons:
+   a gold star garland, tinsel on the edges, party props, cartoon fireworks
+   and a countdown to midnight under the sign.
+   ========================================================================== */
+html[data-theme="newyear"] .th-bundle,
+html[data-theme="newyear"] .th-slab {
+  --tube:#c9a4ff; color:#dcc6ff; --e1:180,140,255; --e2:255,224,138;
+  --tier-fill:rgba(26,14,52,.88); border-color:rgba(180,140,255,.6);
+  background:linear-gradient(160deg,rgba(46,24,92,.6),rgba(14,8,32,.82));
+  box-shadow:0 0 40px rgba(180,140,255,.22),inset 0 2px 0 rgba(255,255,255,.2);
+}
+html[data-theme="newyear"] .th-pack,
+html[data-theme="newyear"] .th-msrp,
+html[data-theme="newyear"] .th-raw {
+  --tube:#ffd166; color:#ffe39a; --e1:255,200,74; --e2:255,246,214;
+  --tier-fill:rgba(40,28,6,.88); border-color:rgba(255,200,74,.55);
+  background:linear-gradient(160deg,rgba(70,48,8,.6),rgba(24,16,3,.82));
+  box-shadow:0 0 40px rgba(255,200,74,.2),inset 0 2px 0 rgba(255,255,255,.2);
+}
+html[data-theme="newyear"] .th-custom {
+  --tube:#ff8fcf; color:#ffc2e0; --e1:255,92,168; --e2:255,224,138;
+  --tier-fill:rgba(44,8,28,.88); border-color:rgba(255,92,168,.55);
+  background:linear-gradient(160deg,rgba(80,12,48,.6),rgba(26,4,16,.82));
+  box-shadow:0 0 40px rgba(255,92,168,.2),inset 0 2px 0 rgba(255,255,255,.2);
+}
+/* The strip under each section becomes a gold-and-silver sequin band. */
+html[data-theme="newyear"] .tier-header::after {
+  height:4px;filter:none;box-shadow:0 0 12px rgba(255,200,74,.55);
+  background:repeating-linear-gradient(135deg,#ffd166 0 9px,#fffaf0 9px 18px,#b48cff 18px 27px);
+}
+html[data-theme="newyear"] .neon-card-wrapper:not(.card-baller-bundle) { --e1:255,200,74; --e2:180,140,255; }
+html[data-theme="newyear"] .rb-upcoming,
+html[data-theme="newyear"] .rb-purple {
+  background:linear-gradient(90deg,#6a3fd1,#b48cff,#6a3fd1)!important;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.45);
+}
+html[data-theme="newyear"] .rb-orange {
+  background:linear-gradient(90deg,#c99a2e,#ffd166,#c99a2e)!important;color:#2a1a00;text-shadow:none;
+}
+
+/* Gold tinsel along the top edges instead of snow. */
+html[data-theme="newyear"] main,
+html[data-theme="newyear"] .section-header { position:relative; }
+html[data-theme="newyear"] main::before,
+html[data-theme="newyear"] .section-header::before {
+  content:"";position:absolute;z-index:5;pointer-events:none;
+  top:-6px;left:34px;right:34px;height:16px;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='16' viewBox='0 0 60 16'%3E%3Cpath d='M0 3 Q15 8 30 3 T60 3' stroke='%23ffd166' stroke-width='3' fill='none'/%3E%3Cg stroke='%23ffe9a6' stroke-width='1.6' stroke-linecap='round'%3E%3Cpath d='M6 5v8M12 6v6M18 6v9M24 5v6M36 5v8M42 6v6M48 6v9M54 5v6'/%3E%3C/g%3E%3Ccircle cx='30' cy='9' r='3.2' fill='%23b48cff'/%3E%3C/svg%3E") repeat-x 0 0 / 60px 16px;
+  filter:drop-shadow(0 0 6px rgba(255,200,74,.55));
+}
+html[data-theme="newyear"] .section-header::before { left:40px;right:40px; }
+html[data-theme="newyear"] .neon-card-wrapper::after,
+html[data-theme="newyear"] .tier-header::before {
+  content:"";position:absolute;z-index:9;pointer-events:none;
+  top:0;left:0;right:0;height:11px;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='12' viewBox='0 0 60 12'%3E%3Cpath d='M0 1 Q15 6 30 1 T60 1' stroke='%23ffd166' stroke-width='2.6' fill='none'/%3E%3Cg stroke='%23ffe9a6' stroke-width='1.4' stroke-linecap='round'%3E%3Cpath d='M8 3v6M16 4v5M24 3v7M36 3v6M44 4v5M52 3v7'/%3E%3C/g%3E%3C/svg%3E") repeat-x 0 0 / 60px 11px;
+  filter:drop-shadow(0 0 4px rgba(255,200,74,.5));
+}
+
+/* Greeting under the sign. */
+html[data-theme="newyear"] header::after {
+  content:"✦ Happy New Year ✦";display:block;margin:4px auto 0;
+  font-family:'Tilt Neon','Inter',sans-serif;font-size:clamp(1.05rem,4.6vw,1.6rem);
+  letter-spacing:3px;color:#fff;text-align:center;
+  text-shadow:0 0 4px #fff,0 0 12px #ffc84a,0 0 26px #ffc84a;
+}
+html[data-theme="newyear"] header::after { order:5; }
+
+/* Party props at the foot of the window (desktop), fireworks in the sky. */
+.p-ny-party  { left:-0.5%; bottom:-4px; width:clamp(110px,13vw,210px); filter:drop-shadow(0 0 24px rgba(255,92,168,.4)); }
+.p-ny-flutes { right:-0.5%; bottom:-4px; width:clamp(90px,10.5vw,170px); filter:drop-shadow(0 0 24px rgba(255,200,74,.45)); }
+.p-ny-burst  { width:clamp(70px,8vw,130px); opacity:0; transform:scale(.2); animation:nyPop 5.4s ease-out infinite; }
+.p-ny-burst-1 { left:4%;  top:14%; animation-delay:.2s; }
+.p-ny-burst-2 { right:5%; top:10%; animation-delay:2s; width:clamp(60px,7vw,110px); }
+.p-ny-burst-3 { right:9%; top:38%; animation-delay:3.7s; width:clamp(50px,6vw,90px); }
+@keyframes nyPop {
+  0%   { opacity:0; transform:scale(.2) rotate(0deg); }
+  8%   { opacity:1; }
+  30%  { opacity:1; transform:scale(1) rotate(12deg); }
+  46%  { opacity:0; transform:scale(1.12) rotate(16deg); }
+  100% { opacity:0; transform:scale(1.12) rotate(16deg); }
+}
+html.ny-party .p-ny-burst { animation-duration:2.6s; }
+@media (max-width:768px) {
+  .p-ny-flutes, .p-ny-burst-3 { display:none; }
+  .p-ny-party { width:96px; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .p-ny-burst { animation:none; opacity:.8; transform:none; }
+}
+
+/* ---------- the countdown ---------- */
+.ny-countdown {
+  position:relative; z-index:3; order:6; width:min(560px, calc(100vw - 28px)); margin:14px auto 2px; padding:14px 16px 14px;
+  border-radius:22px; text-align:center;
+  background:linear-gradient(160deg,rgba(30,20,62,.82),rgba(10,8,26,.9));
+  border:2px solid rgba(255,200,74,.55);
+  box-shadow:0 0 34px rgba(255,200,74,.22), inset 0 2px 0 rgba(255,255,255,.12);
+}
+.ny-title {
+  font-family:'Tilt Neon','Inter',sans-serif; font-size:1.05rem; letter-spacing:3px; text-transform:uppercase; color:#fff;
+  text-shadow:0 0 4px #fff,0 0 10px #b48cff,0 0 22px #b48cff; margin:0 0 8px;
+}
+.ny-year { color:#fff; text-shadow:0 0 4px #fff,0 0 12px #ffc84a,0 0 26px #ffc84a; }
+.ny-clock { display:flex; justify-content:center; gap:clamp(6px,2vw,14px); }
+.ny-unit {
+  display:flex; flex-direction:column; align-items:center; min-width:clamp(62px,18vw,100px); padding:8px 4px 6px;
+  border-radius:14px; background:rgba(255,255,255,.05); border:1px solid rgba(255,200,74,.3);
+}
+.ny-num {
+  font-family:'Tilt Neon','Inter',sans-serif; font-size:clamp(2rem,8.5vw,3.2rem); line-height:1; color:#fff;
+  font-variant-numeric:tabular-nums;
+  text-shadow:0 0 4px #fff,0 0 12px #ffc84a,0 0 28px #ffc84a;
+}
+.ny-lab { margin-top:5px; font:800 .66rem/1 Inter,sans-serif; letter-spacing:.14em; text-transform:uppercase; color:#ffe39a; }
+.ny-note { margin:10px 0 8px; font:600 .84rem/1.4 Inter,sans-serif; color:rgba(255,248,232,.78); }
+.ny-zones { display:flex; justify-content:center; flex-wrap:wrap; gap:6px; }
+.ny-zone {
+  min-height:34px; padding:6px 13px; border-radius:999px; cursor:pointer;
+  border:1px solid rgba(255,200,74,.45); background:rgba(255,200,74,.06); color:#fff;
+  font:800 .76rem/1 Inter,sans-serif; letter-spacing:.06em;
+}
+.ny-zone small { font-size:.62rem; font-weight:700; color:#ffe39a; }
+.ny-zone[aria-pressed="true"] { background:linear-gradient(180deg,#ffe39a,#f2b13c); border-color:#ffe39a; color:#2a1a00; box-shadow:0 0 16px rgba(255,200,74,.55); }
+.ny-zone[aria-pressed="true"] small { color:#5a3b00; }
+.ny-zone:focus-visible { outline:3px solid #fff; outline-offset:2px; }
+.ny-final, .ny-happy { display:none; margin:0; }
+.ny-countdown.ny-last .ny-clock { display:none; }
+.ny-countdown.ny-last .ny-final {
+  display:block; font-family:'Tilt Neon','Inter',sans-serif; font-size:clamp(4.5rem,20vw,7rem); line-height:1.05; color:#fff;
+  text-shadow:0 0 6px #fff,0 0 18px #ffc84a,0 0 40px #ffc84a;
+}
+.ny-countdown.ny-done .ny-clock, .ny-countdown.ny-done .ny-title { display:none; }
+.ny-countdown.ny-done .ny-happy {
+  display:block; font-family:'Tilt Neon','Inter',sans-serif; font-size:clamp(1.8rem,7.5vw,2.8rem); line-height:1.15; color:#fff;
+  text-shadow:0 0 4px #fff,0 0 14px #ffc84a,0 0 30px #ff5ca8;
+}
+
+/* ---------- phones and touch screens ---------- */
+@media (max-width:768px),(hover:none),(pointer:coarse) {
+  html[data-theme="newyear"] body::after {
+    content:"";position:fixed;left:0;right:0;top:-300px;height:calc(100% + 300px);
+    z-index:4;pointer-events:none;will-change:transform;opacity:.6;
+    background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='300'%3E%3Crect x='85.5' y='78' width='5' height='10' rx='1' fill='%23ffd166' transform='rotate(101 88 83)'/%3E%3Crect x='169.5' y='25' width='5' height='10' rx='1' fill='%23fff3c4' transform='rotate(18 172 30)'/%3E%3Crect x='213.5' y='275' width='5' height='10' rx='1' fill='%23ff5ca8' transform='rotate(24 216 280)'/%3E%3Ccircle cx='99' cy='35' r='2.6' fill='%23b48cff'/%3E%3Crect x='57.5' y='20' width='5' height='10' rx='1' fill='%232ec6ff' transform='rotate(22 60 25)'/%3E%3Crect x='114.5' y='215' width='5' height='10' rx='1' fill='%23e8e8f6' transform='rotate(17 117 220)'/%3E%3Crect x='64.5' y='47' width='5' height='10' rx='1' fill='%23ffd166' transform='rotate(141 67 52)'/%3E%3Ccircle cx='114' cy='36' r='2.6' fill='%23fff3c4'/%3E%3Crect x='34.5' y='115' width='5' height='10' rx='1' fill='%23ff5ca8' transform='rotate(161 37 120)'/%3E%3Crect x='163.5' y='32' width='5' height='10' rx='1' fill='%23b48cff' transform='rotate(147 166 37)'/%3E%3Crect x='152.5' y='204' width='5' height='10' rx='1' fill='%232ec6ff' transform='rotate(12 155 209)'/%3E%3Ccircle cx='62' cy='29' r='2.6' fill='%23e8e8f6'/%3E%3Crect x='222.5' y='69' width='5' height='10' rx='1' fill='%23ffd166' transform='rotate(74 225 74)'/%3E%3Crect x='110.5' y='74' width='5' height='10' rx='1' fill='%23fff3c4' transform='rotate(138 113 79)'/%3E%3Crect x='33.5' y='158' width='5' height='10' rx='1' fill='%23ff5ca8' transform='rotate(143 36 163)'/%3E%3Ccircle cx='214' cy='98' r='2.6' fill='%23b48cff'/%3E%3C/svg%3E") 0 0 / 240px 300px;
+    animation:pbmSnowFall 26s linear infinite;
+  }
+  html[data-theme="newyear"] footer { padding-bottom:0; }
+  html[data-theme="newyear"] footer::after {
+    content:"";display:block;height:132px;margin-top:22px;
+    background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 390 132' preserveAspectRatio='xMidYMax meet'%3E%3Cpath d='M67.8 34.0L81.3 34.0' stroke='%23ffd166' stroke-width='2.6' stroke-linecap='round'/%3E%3Ccircle cx='86.0' cy='34.0' r='2.2' fill='%23ffd166'/%3E%3Cpath d='M66.8 37.9L78.5 44.7' stroke='%23ff5ca8' stroke-width='2.6' stroke-linecap='round'/%3E%3Ccircle cx='82.5' cy='47.0' r='2.2' fill='%23ff5ca8'/%3E%3Cpath d='M63.9 40.8L70.7 52.5' stroke='%23ffd166' stroke-width='2.6' stroke-linecap='round'/%3E%3Ccircle cx='73.0' cy='56.5' r='2.2' fill='%23ffd166'/%3E%3Cpath d='M60.0 41.8L60.0 55.3' stroke='%23ff5ca8' stroke-width='2.6' stroke-linecap='round'/%3E%3Ccircle cx='60.0' cy='60.0' r='2.2' fill='%23ff5ca8'/%3E%3Cpath d='M56.1 40.8L49.3 52.5' stroke='%23ffd166' stroke-width='2.6' stroke-linecap='round'/%3E%3Ccircle cx='47.0' cy='56.5' r='2.2' fill='%23ffd166'/%3E%3Cpath d='M53.2 37.9L41.5 44.7' stroke='%23ff5ca8' stroke-width='2.6' stroke-linecap='round'/%3E%3Ccircle cx='37.5' cy='47.0' r='2.2' fill='%23ff5ca8'/%3E%3Cpath d='M52.2 34.0L38.7 34.0' stroke='%23ffd166' stroke-width='2.6' stroke-linecap='round'/%3E%3Ccircle cx='34.0' cy='34.0' r='2.2' fill='%23ffd166'/%3E%3Cpath d='M53.2 30.1L41.5 23.3' stroke='%23ff5ca8' stroke-width='2.6' stroke-linecap='round'/%3E%3Ccircle cx='37.5' cy='21.0' r='2.2' fill='%23ff5ca8'/%3E%3Cpath d='M56.1 27.2L49.3 15.5' stroke='%23ffd166' stroke-width='2.6' stroke-linecap='round'/%3E%3Ccircle cx='47.0' cy='11.5' r='2.2' fill='%23ffd166'/%3E%3Cpath d='M60.0 26.2L60.0 12.7' stroke='%23ff5ca8' stroke-width='2.6' stroke-linecap='round'/%3E%3Ccircle cx='60.0' cy='8.0' r='2.2' fill='%23ff5ca8'/%3E%3Cpath d='M63.9 27.2L70.7 15.5' stroke='%23ffd166' stroke-width='2.6' stroke-linecap='round'/%3E%3Ccircle cx='73.0' cy='11.5' r='2.2' fill='%23ffd166'/%3E%3Cpath d='M66.8 30.1L78.5 23.3' stroke='%23ff5ca8' stroke-width='2.6' stroke-linecap='round'/%3E%3Ccircle cx='82.5' cy='21.0' r='2.2' fill='%23ff5ca8'/%3E%3Ccircle cx='60' cy='34' r='3.4' fill='%23fff6c4'/%3E%3Cpath d='M336.6 28.0L348.0 28.0' stroke='%23b48cff' stroke-width='2.6' stroke-linecap='round'/%3E%3Ccircle cx='352.0' cy='28.0' r='2.2' fill='%23b48cff'/%3E%3Cpath d='M335.7 31.3L345.6 37.0' stroke='%23ffffff' stroke-width='2.6' stroke-linecap='round'/%3E%3Ccircle cx='349.1' cy='39.0' r='2.2' fill='%23ffffff'/%3E%3Cpath d='M333.3 33.7L339.0 43.6' stroke='%23b48cff' stroke-width='2.6' stroke-linecap='round'/%3E%3Ccircle cx='341.0' cy='47.1' r='2.2' fill='%23b48cff'/%3E%3Cpath d='M330.0 34.6L330.0 46.0' stroke='%23ffffff' stroke-width='2.6' stroke-linecap='round'/%3E%3Ccircle cx='330.0' cy='50.0' r='2.2' fill='%23ffffff'/%3E%3Cpath d='M326.7 33.7L321.0 43.6' stroke='%23b48cff' stroke-width='2.6' stroke-linecap='round'/%3E%3Ccircle cx='319.0' cy='47.1' r='2.2' fill='%23b48cff'/%3E%3Cpath d='M324.3 31.3L314.4 37.0' stroke='%23ffffff' stroke-width='2.6' stroke-linecap='round'/%3E%3Ccircle cx='310.9' cy='39.0' r='2.2' fill='%23ffffff'/%3E%3Cpath d='M323.4 28.0L312.0 28.0' stroke='%23b48cff' stroke-width='2.6' stroke-linecap='round'/%3E%3Ccircle cx='308.0' cy='28.0' r='2.2' fill='%23b48cff'/%3E%3Cpath d='M324.3 24.7L314.4 19.0' stroke='%23ffffff' stroke-width='2.6' stroke-linecap='round'/%3E%3Ccircle cx='310.9' cy='17.0' r='2.2' fill='%23ffffff'/%3E%3Cpath d='M326.7 22.3L321.0 12.4' stroke='%23b48cff' stroke-width='2.6' stroke-linecap='round'/%3E%3Ccircle cx='319.0' cy='8.9' r='2.2' fill='%23b48cff'/%3E%3Cpath d='M330.0 21.4L330.0 10.0' stroke='%23ffffff' stroke-width='2.6' stroke-linecap='round'/%3E%3Ccircle cx='330.0' cy='6.0' r='2.2' fill='%23ffffff'/%3E%3Cpath d='M333.3 22.3L339.0 12.4' stroke='%23b48cff' stroke-width='2.6' stroke-linecap='round'/%3E%3Ccircle cx='341.0' cy='8.9' r='2.2' fill='%23b48cff'/%3E%3Cpath d='M335.7 24.7L345.6 19.0' stroke='%23ffffff' stroke-width='2.6' stroke-linecap='round'/%3E%3Ccircle cx='349.1' cy='17.0' r='2.2' fill='%23ffffff'/%3E%3Ccircle cx='330' cy='28' r='3.4' fill='%23fff6c4'/%3E%3Cpath d='M204.8 22.0L213.1 22.0' stroke='%232ec6ff' stroke-width='2.6' stroke-linecap='round'/%3E%3Ccircle cx='216.0' cy='22.0' r='2.2' fill='%232ec6ff'/%3E%3Cpath d='M204.2 24.4L211.4 28.6' stroke='%23ffd166' stroke-width='2.6' stroke-linecap='round'/%3E%3Ccircle cx='213.9' cy='30.0' r='2.2' fill='%23ffd166'/%3E%3Cpath d='M202.4 26.2L206.6 33.4' stroke='%232ec6ff' stroke-width='2.6' stroke-linecap='round'/%3E%3Ccircle cx='208.0' cy='35.9' r='2.2' fill='%232ec6ff'/%3E%3Cpath d='M200.0 26.8L200.0 35.1' stroke='%23ffd166' stroke-width='2.6' stroke-linecap='round'/%3E%3Ccircle cx='200.0' cy='38.0' r='2.2' fill='%23ffd166'/%3E%3Cpath d='M197.6 26.2L193.4 33.4' stroke='%232ec6ff' stroke-width='2.6' stroke-linecap='round'/%3E%3Ccircle cx='192.0' cy='35.9' r='2.2' fill='%232ec6ff'/%3E%3Cpath d='M195.8 24.4L188.6 28.6' stroke='%23ffd166' stroke-width='2.6' stroke-linecap='round'/%3E%3Ccircle cx='186.1' cy='30.0' r='2.2' fill='%23ffd166'/%3E%3Cpath d='M195.2 22.0L186.9 22.0' stroke='%232ec6ff' stroke-width='2.6' stroke-linecap='round'/%3E%3Ccircle cx='184.0' cy='22.0' r='2.2' fill='%232ec6ff'/%3E%3Cpath d='M195.8 19.6L188.6 15.4' stroke='%23ffd166' stroke-width='2.6' stroke-linecap='round'/%3E%3Ccircle cx='186.1' cy='14.0' r='2.2' fill='%23ffd166'/%3E%3Cpath d='M197.6 17.8L193.4 10.6' stroke='%232ec6ff' stroke-width='2.6' stroke-linecap='round'/%3E%3Ccircle cx='192.0' cy='8.1' r='2.2' fill='%232ec6ff'/%3E%3Cpath d='M200.0 17.2L200.0 8.9' stroke='%23ffd166' stroke-width='2.6' stroke-linecap='round'/%3E%3Ccircle cx='200.0' cy='6.0' r='2.2' fill='%23ffd166'/%3E%3Cpath d='M202.4 17.8L206.6 10.6' stroke='%232ec6ff' stroke-width='2.6' stroke-linecap='round'/%3E%3Ccircle cx='208.0' cy='8.1' r='2.2' fill='%232ec6ff'/%3E%3Cpath d='M204.2 19.6L211.4 15.4' stroke='%23ffd166' stroke-width='2.6' stroke-linecap='round'/%3E%3Ccircle cx='213.9' cy='14.0' r='2.2' fill='%23ffd166'/%3E%3Ccircle cx='200' cy='22' r='3.4' fill='%23fff6c4'/%3E%3Cg transform='rotate(-14 110 96)'%3E%3Cpath d='M98 130q-5 0-5-6V86q0-14 10-22V44h14v20q10 8 10 22v38q0 6-5 6Z' fill='%231f7a55' stroke='%238ff0c4' stroke-width='2'/%3E%3Crect x='101' y='34' width='18' height='22' rx='3' fill='%23ffd166'/%3E%3Crect x='95' y='92' width='30' height='22' rx='4' fill='%23fffaf0'/%3E%3Cpath d='m110 96 2 5 5 .5-4 3.5 1.4 5-4.4-2.8-4.4 2.8 1.4-5-4-3.5 5-.5Z' fill='%23ffc84a'/%3E%3C/g%3E%3Cg fill='%23fff6d6'%3E%3Ccircle cx='92' cy='30' r='5'/%3E%3Ccircle cx='84' cy='42' r='3.5'/%3E%3Ccircle cx='100' cy='20' r='3'/%3E%3C/g%3E%3Cg transform='rotate(-12 262 96)'%3E%3Cpath d='M248 66h24l-2 34q-2 12-10 12t-10-12Z' fill='%23ffd166' stroke='%23fff1b8' stroke-width='2'/%3E%3Cpath d='M260 112v14m-9 2h18' stroke='%23e8e8f6' stroke-width='3' stroke-linecap='round'/%3E%3C/g%3E%3Cg transform='rotate(12 300 96)'%3E%3Cpath d='M288 66h24l-2 34q-2 12-10 12t-10-12Z' fill='%23ffd166' stroke='%23fff1b8' stroke-width='2'/%3E%3Cpath d='M300 112v14m-9 2h18' stroke='%23e8e8f6' stroke-width='3' stroke-linecap='round'/%3E%3C/g%3E%3Cpath d='M281 56l2 5 5 2-5 2-2 5-2-5-5-2 5-2Z' fill='%23fff6c4'/%3E%3Cpath d='M164 128l16-44 16 44Z' fill='%23ff5ca8' stroke='%23ffc2e0' stroke-width='2'/%3E%3Ccircle cx='180' cy='82' r='5' fill='%23ffd166'/%3E%3Cpath d='M170 112h20' stroke='%23ffd166' stroke-width='3'/%3E%3Cpath d='M200 128l12-34 12 34Z' fill='%232ec6ff' stroke='%23bdeeff' stroke-width='2'/%3E%3Ccircle cx='212' cy='92' r='4' fill='%23fff6fb'/%3E%3C/svg%3E") no-repeat center bottom / contain;
+  }
+  .ny-countdown { padding:12px 10px; }
+  .ny-note { font-size:.78rem; }
+}
+@keyframes pbmSnowFall { from { transform:translate3d(0,0,0); } to { transform:translate3d(0,300px,0); } }
+@media (prefers-reduced-motion:reduce) {
+  html[data-theme="newyear"] body::after { animation:none; }
+}

@@ -193,7 +193,7 @@ async function testThemes(browser, origin) {
   const { page, context, errors, unexpectedApi } = await fixturePage(browser, origin, 8);
   try {
     const artwork = new Set();
-    for (const theme of ['halloween', 'christmas', 'birthday', 'thanksgiving', 'crystal']) {
+    for (const theme of ['halloween', 'christmas', 'birthday', 'thanksgiving', 'newyear', 'crystal']) {
       await page.evaluate(value => applyTheme(value), theme);
       await page.waitForFunction(value => document.querySelector('#pbm-scene').dataset.season === value, theme);
       assert.equal(await page.locator('link[rel="icon"][type="image/svg+xml"]').getAttribute('href'),
@@ -220,7 +220,7 @@ async function testThemes(browser, origin) {
         await page.screenshot({ path: path.join(screenshots, `storefront-${theme}-mobile.png`) });
       }
     }
-    assert.equal(artwork.size, 4, 'Each season must have distinct local artwork');
+    assert.equal(artwork.size, 5, 'Each season must have distinct local artwork');
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.evaluate(() => applyTheme('christmas'));
     assert.equal(await page.locator('#weather').evaluate(el => getComputedStyle(el).display), 'none');
@@ -230,6 +230,37 @@ async function testThemes(browser, origin) {
     assert.deepEqual(errors, []);
     assert.deepEqual(unexpectedApi, []);
     console.log('PASS seasonal switching, responsive widths 320/390/768/1440, mobile paint budget and reduced motion');
+  } finally { await context.close(); }
+}
+
+async function testCountdown(browser, origin) {
+  const { page, context, errors, unexpectedApi } = await fixturePage(browser, origin, 3);
+  try {
+    // 30 seconds before midnight in Central Time: Eastern is already in 2027.
+    await page.clock.setFixedTime(new Date('2027-01-01T05:59:30Z'));
+    await page.evaluate(() => { localStorage.removeItem('pbm-ny-zone'); applyTheme('newyear'); });
+    const box = page.locator('.ny-countdown');
+    await box.waitFor();
+    assert.equal(await box.locator('.ny-zone[aria-pressed="true"]').getAttribute('data-zone'), 'America/Chicago',
+      'Mike\'s Central clock is the default');
+    assert.equal(await box.locator('.ny-year').textContent(), '2027');
+    assert.ok(await box.evaluate(el => el.classList.contains('ny-last')), 'The last minute shows the big seconds');
+    assert.equal((await box.locator('.ny-final').textContent()).trim(), '30');
+    await box.locator('.ny-zone[data-zone="America/New_York"]').click();
+    assert.ok(await box.evaluate(el => el.classList.contains('ny-done')), 'Eastern has already reached the New Year');
+    assert.equal(await box.locator('.ny-happy').textContent(), 'Happy New Year 2027!');
+    await box.locator('.ny-zone[data-zone="America/Los_Angeles"]').click();
+    assert.deepEqual(await box.evaluate(el => [...el.querySelectorAll('.ny-num')].map(n => n.textContent)), ['00', '02', '00', '30'],
+      'Pacific is two hours and thirty seconds away');
+    assert.equal(await page.evaluate(() => localStorage.getItem('pbm-ny-zone')), 'America/Los_Angeles', 'The chosen zone is remembered');
+    await page.clock.setFixedTime(new Date('2026-12-24T06:00:00Z'));
+    await box.locator('.ny-zone[data-zone="America/Chicago"]').click();
+    assert.deepEqual(await box.evaluate(el => [...el.querySelectorAll('.ny-num')].map(n => n.textContent)), ['08', '00', '00', '00']);
+    await page.evaluate(() => applyTheme('christmas'));
+    await page.waitForFunction(() => !document.querySelector('.ny-countdown'));
+    assert.deepEqual(errors, []);
+    assert.deepEqual(unexpectedApi, []);
+    console.log('PASS New Year countdown: Central default, ET/MT/PT switching, last minute, celebration, remembered zone');
   } finally { await context.close(); }
 }
 
@@ -267,7 +298,7 @@ async function testDesktopWeather(browser, origin) {
   });
   try {
     await page.waitForFunction(() => !!wxRaf && getComputedStyle(document.querySelector('#weather')).display !== 'none');
-    for (const theme of ['halloween', 'christmas', 'birthday', 'thanksgiving']) {
+    for (const theme of ['halloween', 'christmas', 'birthday', 'thanksgiving', 'newyear']) {
       await page.evaluate(value => applyTheme(value), theme);
       await page.waitForFunction(value => document.querySelector('#pbm-scene').dataset.season === value, theme);
       assert.equal(await page.locator('#pbm-scene .pbm-art svg').count(), 2);
@@ -297,6 +328,7 @@ async function testDesktopWeather(browser, origin) {
     await captureScreenshots(browser, origin);
     for (const count of [2, 3, 8]) await testCarousel(browser, origin, count);
     await testThemes(browser, origin);
+    await testCountdown(browser, origin);
     await testDesktopWeather(browser, origin);
   } finally {
     if (browser) await browser.close();

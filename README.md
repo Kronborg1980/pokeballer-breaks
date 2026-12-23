@@ -73,3 +73,12 @@ available without login. Publish the storefront and all static assets, including
 (`og-image.jpg`) and schema.org data (WebSite, Organization, CollectionPage), so Google
 can show "PBM Breaks" as the site name with the PBM logo. `robots.txt` and
 `sitemap.xml` keep `admin.html` and `stock.html` out of search.
+
+## New Year
+
+The New Year season uses the same hand-drawn style as the others: a gold star
+garland, tinsel edges, party props, cartoon fireworks and confetti. `newyear.js`
+holds the props and the countdown to midnight, shown under the sign whenever the
+season is on. It counts to midnight in Central Time (Mike's time) by default,
+and viewers can switch to Eastern, Mountain, Pacific or their own time zone. The
+Worker's settings whitelist must include `newyear`.

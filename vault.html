@@ -39,13 +39,14 @@
         (function () {
             var t = 'crystal';
             try { t = localStorage.getItem('pbm-theme') || 'crystal'; } catch (e) {}
-            if (['crystal', 'birthday', 'halloween', 'christmas', 'thanksgiving'].indexOf(t) === -1) t = 'crystal';
+            if (['crystal', 'birthday', 'halloween', 'christmas', 'thanksgiving', 'newyear'].indexOf(t) === -1) t = 'crystal';
             var favicons = {
                 crystal: 'favicon-original.svg',
                 halloween: 'favicon-halloween.svg',
                 christmas: 'favicon-christmas.svg',
                 birthday: 'favicon-birthday.svg',
-                thanksgiving: 'favicon-thanksgiving.svg'
+                thanksgiving: 'favicon-thanksgiving.svg',
+                newyear: 'favicon-newyear.svg'
             };
             document.documentElement.setAttribute('data-theme', t);
             var link = document.getElementById('site-favicon') || document.querySelector('link[rel="icon"]');
@@ -116,6 +117,14 @@
             --coin: #ffd27a;  --coin-rgb: 255,210,122;
             --ink: #fff4e3;   --ink-dim: #d5b894;
             --wash-1: rgba(242,163,58,0.18); --wash-2: rgba(200,54,47,0.16); --wash-3: rgba(120,110,30,0.22);
+        }
+        html[data-theme="newyear"] {
+            --ground: #070818; --ground-2: #1a1238;
+            --glow: #ffc84a;  --glow-rgb: 255,200,74;
+            --spark: #b48cff; --spark-rgb: 180,140,255;
+            --coin: #ffe08a;  --coin-rgb: 255,224,138;
+            --ink: #fff8e8;   --ink-dim: #c9bfdf;
+            --wash-1: rgba(255,200,74,0.18); --wash-2: rgba(180,140,255,0.18); --wash-3: rgba(40,30,110,0.26);
         }
 
         * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -561,6 +570,7 @@
         [data-theme="halloween"] .top-nav,
         [data-theme="christmas"] .top-nav,
         [data-theme="thanksgiving"] .top-nav,
+        [data-theme="newyear"] .top-nav,
         [data-theme="birthday"] .top-nav { padding-top: 78px; }
 
         /* Things in the air. */
@@ -698,7 +708,7 @@
 @media(hover:hover) and (pointer:fine){.pbm-spotlight:hover::after{opacity:1}}
 @media(prefers-reduced-motion:reduce){.pbm-motion-list > *{animation:none!important}.pbm-spotlight::after{transition:none!important}}
 </style>
-    <link rel="stylesheet" href="season-dressing.css?v=20261205-custom">
+    <link rel="stylesheet" href="season-dressing.css?v=20261223-ny">
 </head>
 <body>
     <div class="grain"></div>
@@ -734,6 +744,7 @@
         <img class="modal-content" id="img01" alt="Expanded card image">
     </div>
 
+    <script src="newyear.js?v=20261223-ny"></script>
     <script>
         const API_URL = 'https://pokeballer-worker.kronborgnielsen.workers.dev/api';
         window.vaultImages = {};
@@ -751,14 +762,15 @@
            The admin panel picks one season for the whole site. A season is
            a palette, a cast of Pokémon in the background, and its weather.
            ============================================================ */
-        const THEMES = ['crystal', 'birthday', 'halloween', 'christmas', 'thanksgiving'];
+        const THEMES = ['crystal', 'birthday', 'halloween', 'christmas', 'thanksgiving', 'newyear'];
         const dex = n => `https://assets.pokemon.com/assets/cms2/img/pokedex/full/${n}.png`;
         const CAST = {
             crystal:   { suicune:'245', rayquaza:'384', charizard:'006', pichu:'172', magikarp:'129' },
             birthday:  { suicune:'035', rayquaza:'039', charizard:'113', pichu:'172', magikarp:'025' },
             halloween: { suicune:'094', rayquaza:'092', charizard:'354', pichu:'479', magikarp:'353' },
             christmas: { suicune:'471', rayquaza:'225', charizard:'361', pichu:'459', magikarp:'363' },
-            thanksgiving: { suicune:'143', rayquaza:'842', charizard:'083', pichu:'840', magikarp:'446' }
+            thanksgiving: { suicune:'143', rayquaza:'842', charizard:'083', pichu:'840', magikarp:'446' },
+            newyear: { suicune:'385', rayquaza:'250', charizard:'468', pichu:'025', magikarp:'039' }
         };
         function dressCast(theme) {
             const cast = CAST[theme] || CAST.crystal;
@@ -773,7 +785,8 @@
                 halloween: 'favicon-halloween.svg',
                 christmas: 'favicon-christmas.svg',
                 birthday: 'favicon-birthday.svg',
-                thanksgiving: 'favicon-thanksgiving.svg'
+                thanksgiving: 'favicon-thanksgiving.svg',
+                newyear: 'favicon-newyear.svg'
             };
             const link = document.getElementById('site-favicon') || document.querySelector('link[rel="icon"]');
             if (!link) return;
@@ -811,7 +824,8 @@
             birthday:  { n: 46, colors: ['#ff5ca8', '#ffd166', '#ffffff', '#b05cff'], kind: 'confetti' },
             halloween: { n: 30, colors: ['#ff7518', '#8f4fff', '#b13b12'], kind: 'leaf' },
             christmas: { n: 52, colors: ['#ffffff', '#dff5ec'], kind: 'snow' },
-            thanksgiving: { n: 34, colors: ['#d9541e', '#f2a33a', '#a8322d', '#c27a2c', '#e8c35a'], kind: 'maple' }
+            thanksgiving: { n: 34, colors: ['#d9541e', '#f2a33a', '#a8322d', '#c27a2c', '#e8c35a'], kind: 'maple' },
+            newyear: { n: 50, colors: ['#ffd166', '#fff3c4', '#ff5ca8', '#b48cff', '#e8e8f6', '#2ec6ff'], kind: 'confetti' }
         };
         let wxRaf = null, wxParts = [], wxSpec = null, wxCanvas = null, wxCtx = null, wxDpr = 1;
 
@@ -1207,6 +1221,15 @@
                 ground.push(`<div class="prop p-cornucopia">${TG_PROPS.cornucopia}</div>`);
                 ground.push(`<div class="prop p-pie">${TG_PROPS.pie}</div>`);
                 ground.push(`<div class="prop p-harvest">${TG_PROPS.harvest}</div>`);
+            }
+
+            if (theme === 'newyear') {
+                hanging.push(`<div class="garland" style="background-image:${svgUrl(NY_PROPS.garland)};background-size:160px auto;"></div>`);
+                ground.push(`<div class="prop p-ny-party">${NY_PROPS.partyset}</div>`);
+                ground.push(`<div class="prop p-ny-flutes">${NY_PROPS.flutes}</div>`);
+                parts.push(`<div class="prop p-ny-burst p-ny-burst-1">${NY_PROPS.burst('#ffd166', '#ff5ca8')}</div>`);
+                parts.push(`<div class="prop p-ny-burst p-ny-burst-2">${NY_PROPS.burst('#b48cff', '#ffffff')}</div>`);
+                parts.push(`<div class="prop p-ny-burst p-ny-burst-3">${NY_PROPS.burst('#2ec6ff', '#ffd166')}</div>`);
             }
 
             if (theme === 'birthday') {

@@ -299,6 +299,8 @@
         .th.on.th-halloween { border-color: #ff7518; box-shadow: 0 0 22px rgba(255,117,24,0.45); }
         .th.on.th-christmas { border-color: #ff3b47; box-shadow: 0 0 22px rgba(255,59,71,0.45); }
         .th.on.th-thanksgiving { border-color: #f2a33a; box-shadow: 0 0 22px rgba(242,163,58,0.45); }
+        .th-newyear .th-sky { background: radial-gradient(circle at 25% 30%, #ffd166 0 6%, transparent 7%), radial-gradient(circle at 70% 25%, #b48cff 0 5%, transparent 6%), linear-gradient(135deg, #070818, #2a1a5e 60%, #c99a2e); }
+        .th.on.th-newyear { border-color: #ffc84a; box-shadow: 0 0 22px rgba(255,200,74,0.45); }
         @media(max-width: 420px) { .themegrid { grid-template-columns: 1fr; } }
 
         /* Exact browser-tab favicon shown in the corresponding theme picker. */
@@ -513,6 +515,11 @@
                         <span class="th-sky"><img class="theme-favicon-preview" src="favicon-thanksgiving.svg" width="40" height="40" alt="" loading="lazy"></span>
                         <span class="th-n">Thanksgiving</span>
                         <span class="th-s">Turkey, harvest and falling leaves</span>
+                    </button>
+                    <button class="th th-newyear" type="button" data-theme="newyear">
+                        <span class="th-sky"><img class="theme-favicon-preview" src="favicon-newyear.svg" width="40" height="40" alt="" loading="lazy"></span>
+                        <span class="th-n">New Year</span>
+                        <span class="th-s">Fireworks, party props and a countdown to midnight</span>
                     </button>
                 </div>
 
@@ -1979,7 +1986,7 @@
                     chosenTheme = data.settings.theme || 'crystal';
                     paintTheme();
                 }
-                const names = { crystal: 'PBM Original', birthday: 'Birthday', halloween: 'Halloween', christmas: 'Christmas', thanksgiving: 'Thanksgiving' };
+                const names = { crystal: 'PBM Original', birthday: 'Birthday', halloween: 'Halloween', christmas: 'Christmas', thanksgiving: 'Thanksgiving', newyear: 'New Year' };
                 setLookStatus(`Saved. The site is wearing ${names[chosenTheme]} now.`);
                 toast('The look is live.');
             } catch (e) {
