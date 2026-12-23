@@ -1,0 +1,21 @@
+{
+  "name": "PBM Breaks",
+  "short_name": "PBM Breaks",
+  "description": "Live Pokémon card breaks with Pokeballer Mike. Grab a spot in bundle breaks, MSRP wheels and baller bundles, opened live on YouTube and shipped to you.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#05061a",
+  "theme_color": "#05061a",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

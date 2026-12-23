@@ -192,15 +192,18 @@ async function testCarousel(browser, origin, count) {
 async function testThemes(browser, origin) {
   const { page, context, errors, unexpectedApi } = await fixturePage(browser, origin, 8);
   try {
-    const artwork = new Set();
-    for (const theme of ['halloween', 'christmas', 'birthday', 'thanksgiving', 'crystal']) {
+    const plates = new Set();
+    for (const theme of ['halloween', 'christmas', 'birthday', 'thanksgiving', 'newyear', 'crystal']) {
       await page.evaluate(value => applyTheme(value), theme);
       await page.waitForFunction(value => document.querySelector('#pbm-scene').dataset.season === value, theme);
-      assert.equal(await page.locator('link[rel="icon"]').getAttribute('href'),
+      assert.equal(await page.locator('link[rel="icon"][type="image/svg+xml"]').getAttribute('href'),
         theme === 'crystal' ? 'favicon-original.svg' : `favicon-${theme}.svg`);
-      const vectorCount = await page.locator('#pbm-scene .pbm-art svg').count();
-      assert.equal(vectorCount, theme === 'crystal' ? 0 : 2);
-      if (theme !== 'crystal') artwork.add(await page.locator('#pbm-scene .pbm-art').first().innerHTML());
+      await page.setViewportSize({ width: 390, height: 844 });
+      const plate = await page.evaluate(() => getComputedStyle(document.body, '::before').backgroundImage);
+      assert.ok(plate.includes(`seasons/${theme}-tall.webp`), `${theme} must show its own phone backdrop (${plate})`);
+      plates.add(plate);
+      assert.equal(await page.locator('.pbm-countdown').count(), theme === 'newyear' ? 1 : 0,
+        'Only New Year shows the countdown');
       for (const width of [320, 390, 768, 1440]) {
         await page.setViewportSize({ width, height: 900 });
         const metrics = await page.evaluate(() => ({
@@ -208,11 +211,16 @@ async function testThemes(browser, origin) {
           scroll: document.documentElement.scrollWidth,
           canvas: getComputedStyle(document.querySelector('#weather')).display,
           movingEdges: [...document.querySelectorAll('main,.neon-card-wrapper,.buy-btn')]
-            .filter(element => getComputedStyle(element).animationName.split(',').some(name => name.trim() === 'edgeSpin')).length
+            .filter(element => getComputedStyle(element).animationName.split(',').some(name => name.trim() === 'edgeSpin')).length,
+          // Phone weather may only move with transform/opacity keyframes.
+          paintAnimations: document.getAnimations().filter(a => a instanceof CSSAnimation && a.playState === 'running' && a.effect)
+            .flatMap(a => a.effect.getKeyframes().flatMap(k => Object.keys(k)))
+            .filter(prop => !['offset', 'easing', 'composite', 'computedOffset', 'transform', 'opacity'].includes(prop))
         }));
         assert.ok(metrics.scroll <= metrics.width + 1, `${theme} overflows at ${width}px (${metrics.scroll})`);
         assert.equal(metrics.canvas, 'none', 'Touch screens must not run full-screen weather');
         assert.equal(metrics.movingEdges, 0, 'Touch screens must not animate painted gradient edges');
+        assert.deepEqual([...new Set(metrics.paintAnimations)].filter(p => p !== '--edge-a'), [], `${theme} animates paint properties on a phone`);
       }
       if (screenshots && theme !== 'crystal') {
         await page.setViewportSize({ width: 390, height: 844 });
@@ -220,7 +228,7 @@ async function testThemes(browser, origin) {
         await page.screenshot({ path: path.join(screenshots, `storefront-${theme}-mobile.png`) });
       }
     }
-    assert.equal(artwork.size, 4, 'Each season must have distinct local artwork');
+    assert.equal(plates.size, 6, 'Each season must have its own backdrop');
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.evaluate(() => applyTheme('christmas'));
     assert.equal(await page.locator('#weather').evaluate(el => getComputedStyle(el).display), 'none');
@@ -229,7 +237,39 @@ async function testThemes(browser, origin) {
     assert.equal(movingScene, false, 'Reduced motion must stop seasonal decoration animation');
     assert.deepEqual(errors, []);
     assert.deepEqual(unexpectedApi, []);
-    console.log('PASS seasonal switching, responsive widths 320/390/768/1440, mobile paint budget and reduced motion');
+    console.log('PASS seasonal switching (6 seasons), backdrops, responsive widths 320/390/768/1440, mobile paint budget and reduced motion');
+  } finally { await context.close(); }
+}
+
+async function testCountdown(browser, origin) {
+  const { page, context, errors, unexpectedApi } = await fixturePage(browser, origin, 3);
+  try {
+    // 30 seconds before midnight in Central Time: Eastern is already in 2027.
+    await page.clock.setFixedTime(new Date('2027-01-01T05:59:30Z'));
+    await page.evaluate(() => { localStorage.removeItem('pbm-ny-zone'); applyTheme('newyear'); });
+    const box = page.locator('.pbm-countdown');
+    await box.waitFor();
+    assert.equal(await box.locator('.ny-zone[aria-pressed="true"]').getAttribute('data-zone'), 'America/Chicago',
+      'Mike\'s Central clock is the default');
+    assert.equal(await box.locator('.ny-year').textContent(), '2027');
+    assert.ok(await box.evaluate(el => el.classList.contains('ny-last')), 'The last minute shows the big seconds');
+    assert.equal((await box.locator('.ny-final').textContent()).trim(), '30');
+    await box.locator('.ny-zone[data-zone="America/New_York"]').click();
+    assert.ok(await box.evaluate(el => el.classList.contains('ny-done')), 'Eastern has already reached the New Year');
+    assert.equal(await box.locator('.ny-happy').textContent(), 'Happy New Year 2027!');
+    await box.locator('.ny-zone[data-zone="America/Los_Angeles"]').click();
+    assert.deepEqual(await box.evaluate(el => [...el.querySelectorAll('.ny-num')].map(n => n.textContent)), ['00', '02', '00', '30'],
+      'Pacific is two hours and thirty seconds away');
+    assert.equal(await page.evaluate(() => localStorage.getItem('pbm-ny-zone')), 'America/Los_Angeles', 'The chosen zone is remembered');
+    // Days are counted from a week out, and the season can be switched away.
+    await page.clock.setFixedTime(new Date('2026-12-24T06:00:00Z'));
+    await box.locator('.ny-zone[data-zone="America/Chicago"]').click();
+    assert.deepEqual(await box.evaluate(el => [...el.querySelectorAll('.ny-num')].map(n => n.textContent)), ['08', '00', '00', '00']);
+    await page.evaluate(() => applyTheme('christmas'));
+    assert.equal(await page.locator('.pbm-countdown').count(), 0);
+    assert.deepEqual(errors, []);
+    assert.deepEqual(unexpectedApi, []);
+    console.log('PASS New Year countdown: Central default, ET/MT/PT switching, last minute, celebration, remembered zone');
   } finally { await context.close(); }
 }
 
@@ -267,11 +307,12 @@ async function testDesktopWeather(browser, origin) {
   });
   try {
     await page.waitForFunction(() => !!wxRaf && getComputedStyle(document.querySelector('#weather')).display !== 'none');
-    for (const theme of ['halloween', 'christmas', 'birthday', 'thanksgiving']) {
+    for (const theme of ['halloween', 'christmas', 'birthday', 'thanksgiving', 'newyear']) {
       await page.evaluate(value => applyTheme(value), theme);
       await page.waitForFunction(value => document.querySelector('#pbm-scene').dataset.season === value, theme);
-      assert.equal(await page.locator('#pbm-scene .pbm-art svg').count(), 2);
+      await page.waitForFunction(() => !!wxRaf && wxParts.length > 0);
     }
+    await page.waitForFunction(() => wxSparks.length > 0, null, { timeout: 8000 });
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.waitForFunction(() => !wxRaf && getComputedStyle(document.querySelector('#weather')).display === 'none');
     await page.emulateMedia({ reducedMotion: 'no-preference' });
@@ -297,6 +338,7 @@ async function testDesktopWeather(browser, origin) {
     await captureScreenshots(browser, origin);
     for (const count of [2, 3, 8]) await testCarousel(browser, origin, count);
     await testThemes(browser, origin);
+    await testCountdown(browser, origin);
     await testDesktopWeather(browser, origin);
   } finally {
     if (browser) await browser.close();

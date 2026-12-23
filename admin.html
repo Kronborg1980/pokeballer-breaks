@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>PBM Admin · PBM Original</title>
+    <meta name="robots" content="noindex, nofollow">
     <link rel="icon" type="image/svg+xml" href="https://upload.wikimedia.org/wikipedia/commons/5/53/Pok%C3%A9_Ball_icon.svg">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -298,6 +299,17 @@
         .th.on.th-halloween { border-color: #ff7518; box-shadow: 0 0 22px rgba(255,117,24,0.45); }
         .th.on.th-christmas { border-color: #ff3b47; box-shadow: 0 0 22px rgba(255,59,71,0.45); }
         .th.on.th-thanksgiving { border-color: #f2a33a; box-shadow: 0 0 22px rgba(242,163,58,0.45); }
+        .th-newyear .th-sky { background: linear-gradient(135deg, #05061a 0%, #2a1240 45%, #ffc861 100%); }
+        .th.on.th-newyear { border-color: #ffc861; box-shadow: 0 0 22px rgba(255,200,97,0.45); }
+        /* Each tile previews the real backdrop the site will wear. */
+        .th-sky { height: 64px; background-size: cover !important; background-position: center 20% !important; position: relative; }
+        .th-sky .theme-favicon-preview { position: relative; z-index: 1; filter: drop-shadow(0 2px 6px rgba(0,0,0,0.6)); }
+        .th-crystal .th-sky      { background-image: url(seasons/crystal-wide.webp); }
+        .th-birthday .th-sky     { background-image: url(seasons/birthday-wide.webp); }
+        .th-halloween .th-sky    { background-image: url(seasons/halloween-wide.webp); }
+        .th-christmas .th-sky    { background-image: url(seasons/christmas-wide.webp); }
+        .th-thanksgiving .th-sky { background-image: url(seasons/thanksgiving-wide.webp); }
+        .th-newyear .th-sky      { background-image: url(seasons/newyear-wide.webp); }
         @media(max-width: 420px) { .themegrid { grid-template-columns: 1fr; } }
 
         /* Exact browser-tab favicon shown in the corresponding theme picker. */
@@ -491,27 +503,32 @@
                     <button class="th th-crystal" type="button" data-theme="crystal">
                         <span class="th-sky"><img class="theme-favicon-preview" src="favicon-original.svg" width="40" height="40" alt="" loading="lazy"></span>
                         <span class="th-n">PBM Original</span>
-                        <span class="th-s">PBM original neon</span>
+                        <span class="th-s">Northern lights over the mountains</span>
                     </button>
                     <button class="th th-birthday" type="button" data-theme="birthday">
                         <span class="th-sky"><img class="theme-favicon-preview" src="favicon-birthday.svg" width="40" height="40" alt="" loading="lazy"></span>
                         <span class="th-n">Birthday</span>
-                        <span class="th-s">Cake, balloons and bunting</span>
+                        <span class="th-s">Balloons, confetti and party lights</span>
                     </button>
                     <button class="th th-halloween" type="button" data-theme="halloween">
                         <span class="th-sky"><img class="theme-favicon-preview" src="favicon-halloween.svg" width="40" height="40" alt="" loading="lazy"></span>
                         <span class="th-n">Halloween</span>
-                        <span class="th-s">Pumpkins, ghosts and bats</span>
+                        <span class="th-s">Full moon, fog and glowing embers</span>
                     </button>
                     <button class="th th-christmas" type="button" data-theme="christmas">
                         <span class="th-sky"><img class="theme-favicon-preview" src="favicon-christmas.svg" width="40" height="40" alt="" loading="lazy"></span>
                         <span class="th-n">Christmas</span>
-                        <span class="th-s">Tree, sleigh and snow</span>
+                        <span class="th-s">Fir, fairy lights and falling snow</span>
                     </button>
                     <button class="th th-thanksgiving" type="button" data-theme="thanksgiving">
                         <span class="th-sky"><img class="theme-favicon-preview" src="favicon-thanksgiving.svg" width="40" height="40" alt="" loading="lazy"></span>
                         <span class="th-n">Thanksgiving</span>
-                        <span class="th-s">Turkey, harvest and falling leaves</span>
+                        <span class="th-s">Golden light and falling maple leaves</span>
+                    </button>
+                    <button class="th th-newyear" type="button" data-theme="newyear">
+                        <span class="th-sky"><img class="theme-favicon-preview" src="favicon-newyear.svg" width="40" height="40" alt="" loading="lazy"></span>
+                        <span class="th-n">New Year</span>
+                        <span class="th-s">Fireworks and a countdown to midnight (Central, ET, MT, PT)</span>
                     </button>
                 </div>
 
@@ -1978,7 +1995,7 @@
                     chosenTheme = data.settings.theme || 'crystal';
                     paintTheme();
                 }
-                const names = { crystal: 'PBM Original', birthday: 'Birthday', halloween: 'Halloween', christmas: 'Christmas', thanksgiving: 'Thanksgiving' };
+                const names = { crystal: 'PBM Original', birthday: 'Birthday', halloween: 'Halloween', christmas: 'Christmas', thanksgiving: 'Thanksgiving', newyear: 'New Year' };
                 setLookStatus(`Saved. The site is wearing ${names[chosenTheme]} now.`);
                 toast('The look is live.');
             } catch (e) {

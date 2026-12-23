@@ -65,4 +65,23 @@ the new clients' cross-origin preflight until it is upgraded. Session tokens sta
 out of item payloads during a mixed-version rollout. A previously opened admin or
 stock page must be refreshed after the update. Public inventory reads remain
 available without login. Publish the storefront and all static assets, including
-`cinematic-seasons.css`, `cinematic-seasons.js` and the favicon files, with the other static files.
+`pbm-seasons.css`, `pbm-seasons.js`, the `seasons/` and `fonts/` folders and the favicon files.
+
+## Seasons
+
+The admin panel picks one of six seasons: PBM Original (northern lights), Birthday,
+Halloween, Christmas, Thanksgiving and New Year. `pbm-seasons.js` and
+`pbm-seasons.css` are shared by the storefront and the Vault. Each season has a
+rendered backdrop in `seasons/` (`*-wide.webp` for desktops, `*-tall.webp` for
+phones). Phones animate transparent particle tiles with transform and opacity only.
+Desktops draw one 30 fps canvas while the tab is visible. Reduced motion turns both
+off. New Year adds a countdown to midnight in Central Time (Mike's stream clock), with
+Eastern, Mountain, Pacific and the visitor's own zone one tap away. The New Year
+theme needs a Worker whose settings whitelist includes `newyear`.
+
+## Search
+
+`index.html` and `vault.html` carry a description, canonical URL, Open Graph image
+(`og-image.jpg`) and schema.org data (WebSite, Organization, CollectionPage) so Google
+can show "PBM Breaks" as the site name with the PBM logo. `robots.txt` and
+`sitemap.xml` keep `admin.html` and `stock.html` out of search.
