@@ -256,11 +256,44 @@ async function testCountdown(browser, origin) {
     await page.clock.setFixedTime(new Date('2026-12-24T06:00:00Z'));
     await box.locator('.ny-zone[data-zone="America/Chicago"]').click();
     assert.deepEqual(await box.evaluate(el => [...el.querySelectorAll('.ny-num')].map(n => n.textContent)), ['08', '00', '00', '00']);
+    assert.equal(await page.locator('#ny-sky .ny-fw').count(), 8, 'Little fireworks pop in the background');
+    assert.equal(await page.locator('#ny-overlay').count(), 0, 'No full-screen numbers a week out');
+    // The last ten seconds take over the screen.
+    await page.clock.setFixedTime(new Date('2027-01-01T05:59:55Z'));
+    await box.locator('.ny-zone[data-zone="America/Chicago"]').click();
+    assert.equal(await page.locator('#ny-overlay .ny-big').textContent(), '5');
+    // Midnight: fireworks over the whole site, a greeting and a way to stop.
+    await page.clock.setFixedTime(new Date('2027-01-01T06:00:02Z'));
+    await box.locator('.ny-zone[data-zone="America/Chicago"]').click();
+    assert.equal(await page.locator('#ny-overlay').count(), 0);
+    await page.locator('#ny-finale').waitFor({ state: 'attached' });
+    assert.match(await page.locator('#ny-cheer').textContent(), /Happy New Year\s*2027/);
+    assert.equal(await page.locator('#ny-finale').evaluate(el => getComputedStyle(el).pointerEvents), 'none', 'Taps reach the shop under the fireworks');
+    await page.waitForFunction(() => document.querySelector('#ny-finale') && performance.now() > 0);
+    await page.locator('#ny-stop').click();
+    assert.equal(await page.locator('#ny-finale, #ny-cheer, #ny-stop').count(), 0, 'Stop fireworks clears the show');
+    // The show runs once per midnight, not on every tick afterwards.
+    await box.locator('.ny-zone[data-zone="America/Chicago"]').click();
+    assert.equal(await page.locator('#ny-finale').count(), 0);
+    // Opening the page in the first minutes of the year still gets the show
+    // for the time that is left, in the zone the visitor picked.
+    await page.clock.setFixedTime(new Date('2027-01-01T08:01:00Z'));
+    await box.locator('.ny-zone[data-zone="America/Los_Angeles"]').click();
+    await page.locator('#ny-finale').waitFor({ state: 'attached' });
+    await page.evaluate(() => pbmNewYear.stopFinale());
+    // Less motion: the greeting, but no moving sky.
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.evaluate(() => pbmNewYear.finale(8000));
+    assert.equal(await page.locator('#ny-cheer').count(), 1);
+    assert.equal(await page.locator('#ny-finale').count(), 0, 'Reduced motion gets no fireworks canvas');
+    await page.evaluate(() => pbmNewYear.stopFinale());
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
     await page.evaluate(() => applyTheme('christmas'));
     await page.waitForFunction(() => !document.querySelector('.ny-countdown'));
+    assert.equal(await page.locator('#ny-sky').count(), 0, 'The background fireworks leave with the season');
     assert.deepEqual(errors, []);
     assert.deepEqual(unexpectedApi, []);
-    console.log('PASS New Year countdown: Central default, ET/MT/PT switching, last minute, celebration, remembered zone');
+    console.log('PASS New Year: countdown zones, background fireworks, last ten seconds, midnight fireworks, stop button, reduced motion');
   } finally { await context.close(); }
 }
 

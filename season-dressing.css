@@ -178,27 +178,12 @@ html[data-theme="newyear"] header::after {
 }
 html[data-theme="newyear"] header::after { order:5; }
 
-/* Party props at the foot of the window (desktop), fireworks in the sky. */
+/* Party props at the foot of the window (desktop). */
 .p-ny-party  { left:-0.5%; bottom:-4px; width:clamp(110px,13vw,210px); filter:drop-shadow(0 0 24px rgba(255,92,168,.4)); }
 .p-ny-flutes { right:-0.5%; bottom:-4px; width:clamp(90px,10.5vw,170px); filter:drop-shadow(0 0 24px rgba(255,200,74,.45)); }
-.p-ny-burst  { width:clamp(70px,8vw,130px); opacity:0; transform:scale(.2); animation:nyPop 5.4s ease-out infinite; }
-.p-ny-burst-1 { left:4%;  top:14%; animation-delay:.2s; }
-.p-ny-burst-2 { right:5%; top:10%; animation-delay:2s; width:clamp(60px,7vw,110px); }
-.p-ny-burst-3 { right:9%; top:38%; animation-delay:3.7s; width:clamp(50px,6vw,90px); }
-@keyframes nyPop {
-  0%   { opacity:0; transform:scale(.2) rotate(0deg); }
-  8%   { opacity:1; }
-  30%  { opacity:1; transform:scale(1) rotate(12deg); }
-  46%  { opacity:0; transform:scale(1.12) rotate(16deg); }
-  100% { opacity:0; transform:scale(1.12) rotate(16deg); }
-}
-html.ny-party .p-ny-burst { animation-duration:2.6s; }
 @media (max-width:768px) {
-  .p-ny-flutes, .p-ny-burst-3 { display:none; }
+  .p-ny-flutes { display:none; }
   .p-ny-party { width:96px; }
-}
-@media (prefers-reduced-motion:reduce) {
-  .p-ny-burst { animation:none; opacity:.8; transform:none; }
 }
 
 /* ---------- the countdown ---------- */

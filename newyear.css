@@ -1,0 +1,124 @@
+/* PBM BREAKS — New Year party pieces (with newyear.js).
+   Every looping animation here moves only transform and opacity, so phones
+   keep scrolling smoothly. */
+
+/* ---------- little fireworks in the background ----------
+   Each one: a rocket climbs, then a cartoon burst blooms and fades, then a
+   long pause. They sit behind the shop, so they never cover a price. */
+#ny-sky { position: fixed; inset: 0; z-index: -6; pointer-events: none; overflow: hidden; }
+.ny-fw { position: absolute; left: var(--x); top: var(--y); width: clamp(70px, 9vw, 150px); aspect-ratio: 1; transform: translate(-50%, -50%); }
+.ny-rocket {
+    position: absolute; left: 50%; top: 50%; width: 3px; height: 26px; margin-left: -1.5px; border-radius: 3px;
+    opacity: 0; box-shadow: 0 0 8px currentColor;
+    animation: nyClimb var(--dur, 10s) var(--delay, 0s) linear infinite;
+}
+.ny-pop { position: absolute; inset: 0; opacity: 0; transform: scale(.15); animation: nyBloom var(--dur, 10s) var(--delay, 0s) ease-out infinite; }
+.ny-pop svg { display: block; width: 100%; height: 100%; filter: drop-shadow(0 0 10px rgba(255,214,120,.45)); }
+@keyframes nyClimb {
+    0%   { opacity: 0;   transform: translate3d(0, 38vh, 0); }
+    2%   { opacity: .9; }
+    15%  { opacity: .9;  transform: translate3d(0, 0, 0); }
+    16%, 100% { opacity: 0; transform: translate3d(0, 0, 0); }
+}
+@keyframes nyBloom {
+    0%, 15% { opacity: 0; transform: scale(.15) rotate(0deg); }
+    18%  { opacity: .85; }
+    34%  { opacity: .8;  transform: scale(1) rotate(10deg); }
+    48%  { opacity: 0;   transform: scale(1.12) translate3d(0, 6%, 0) rotate(14deg); }
+    100% { opacity: 0;   transform: scale(1.12) rotate(14deg); }
+}
+/* Faster and bolder in the first day of the year. */
+html.ny-party .ny-fw .ny-rocket, html.ny-party .ny-fw .ny-pop { animation-duration: 4.5s; }
+@media (max-width: 768px) {
+    .ny-fw { left: var(--mx); top: var(--my); width: clamp(64px, 22vw, 110px); }
+    .ny-fw-desk { display: none; }
+}
+
+/* ---------- disco balls hanging from the garland (desktop) ---------- */
+.p-ny-disco { position: absolute; top: 0; width: clamp(54px, 5.5vw, 90px); transform-origin: top center; animation: nySwing 6s ease-in-out infinite; }
+.p-ny-disco svg { filter: drop-shadow(0 0 18px rgba(200,190,255,.5)); }
+.p-ny-disco-l { left: 29.5%; }
+.p-ny-disco-r { right: 29.5%; animation-delay: -3s; }
+@keyframes nySwing { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(4deg); } }
+.ny-glint { opacity: 0; transform-box: fill-box; transform-origin: center; animation: nyGlint 2.4s ease-in-out infinite; }
+.ny-glint-b { animation-delay: -.8s; }
+.ny-glint-c { animation-delay: -1.6s; }
+@keyframes nyGlint { 0%, 100% { opacity: 0; transform: scale(.4); } 45% { opacity: 1; transform: scale(1.15); } }
+@media (max-width: 768px) { .p-ny-disco { display: none; } }
+
+/* ---------- the countdown, dressed like a marquee ---------- */
+.ny-countdown { overflow: visible; }
+/* Two rings of bulbs that blink in turn, like the sign over a theatre. */
+.ny-countdown::before, .ny-countdown::after {
+    content: ''; position: absolute; pointer-events: none; border-radius: 28px;
+}
+.ny-countdown::before { inset: -9px; border: 5px dotted #ffd166; filter: drop-shadow(0 0 4px #ffc84a); animation: nyBulbs 1.2s steps(1) infinite; }
+.ny-countdown::after  { inset: -13px; border: 4px dotted #fff4d6; border-radius: 32px; filter: drop-shadow(0 0 4px #fff); animation: nyBulbs 1.2s steps(1) infinite reverse; }
+@keyframes nyBulbs { 0%, 100% { opacity: 1; } 50% { opacity: .25; } }
+.ny-popper { position: absolute; top: -34px; width: clamp(54px, 13vw, 78px); pointer-events: none; z-index: 2; }
+.ny-popper svg { display: block; width: 100%; height: auto; }
+.ny-popper-l { left: -18px; transform: rotate(-8deg); }
+.ny-popper-r { right: -18px; transform: scaleX(-1) rotate(-8deg); }
+.ny-popper svg { transform-origin: 15% 90%; animation: nyPopperKick 3.2s ease-in-out infinite; }
+.ny-popper-r svg { animation-delay: -1.6s; }
+@keyframes nyPopperKick { 0%, 70%, 100% { transform: scale(1) rotate(0deg); } 78% { transform: scale(1.12) rotate(-6deg); } 86% { transform: scale(.98) rotate(2deg); } }
+@media (max-width: 420px) {
+    .ny-popper { top: -26px; width: 50px; }
+    .ny-popper-l { left: -10px; }
+    .ny-popper-r { right: -10px; }
+}
+
+/* ---------- the last ten seconds ---------- */
+#ny-overlay {
+    position: fixed; inset: 0; z-index: 9000; pointer-events: none;
+    display: flex; align-items: center; justify-content: center;
+    background: radial-gradient(circle at 50% 50%, rgba(10,6,30,.55), rgba(5,4,18,.82));
+}
+.ny-big {
+    font-family: 'Tilt Neon', 'Inter', sans-serif; font-size: min(46vw, 46vh); line-height: 1; color: #fff;
+    text-shadow: 0 0 8px #fff, 0 0 26px #ffc84a, 0 0 60px #ffc84a, 0 0 110px #ff5ca8;
+}
+.ny-big.ny-beat { animation: nyBeat .9s cubic-bezier(.2,.9,.3,1); }
+@keyframes nyBeat { 0% { transform: scale(1.6); opacity: 0; } 25% { opacity: 1; } 100% { transform: scale(1); opacity: 1; } }
+
+/* ---------- midnight ---------- */
+#ny-finale { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 9001; pointer-events: none; transition: opacity .4s; }
+#ny-cheer {
+    /* The night sky dims for the first moments, so the greeting and the
+       fireworks (drawn just above this layer) read clearly. */
+    position: fixed; inset: 0; z-index: 9000; pointer-events: none;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; text-align: center;
+    background: radial-gradient(circle at 50% 45%, rgba(12,8,36,.62), rgba(4,3,14,.86));
+    animation: nyDimIn .8s ease-out both;
+}
+#ny-cheer > span { animation: nyCheerIn 1.1s cubic-bezier(.2,.9,.3,1.2) both; max-width: 96vw; }
+#ny-cheer > .ny-cheer-2 { animation-delay: .25s; }
+.ny-cheer-1 {
+    font-family: 'Tilt Neon', 'Inter', sans-serif; font-size: clamp(2.4rem, 11vw, 7rem); line-height: 1.05; color: #fff; letter-spacing: 2px;
+    text-shadow: 0 0 6px #fff, 0 0 20px #ff5ca8, 0 0 46px #ff5ca8, 0 4px 0 rgba(0,0,0,.35);
+}
+.ny-cheer-2 {
+    font-family: 'Tilt Neon', 'Inter', sans-serif; font-size: clamp(4rem, 24vw, 13rem); line-height: 1; color: #fff;
+    text-shadow: 0 0 8px #fff, 0 0 26px #ffc84a, 0 0 64px #ffc84a, 0 0 120px #ffb000;
+}
+#ny-cheer.ny-cheer-out { animation: nyDimOut 1.4s ease-in both; }
+@keyframes nyDimIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes nyDimOut { from { opacity: 1; } to { opacity: 0; } }
+@keyframes nyCheerIn { from { opacity: 0; transform: scale(.4); } to { opacity: 1; transform: scale(1); } }
+#ny-stop {
+    position: fixed; left: 50%; bottom: max(18px, env(safe-area-inset-bottom)); z-index: 9003; transform: translateX(-50%);
+    min-height: 44px; padding: 10px 20px; border-radius: 999px; cursor: pointer;
+    border: 2px solid rgba(255,200,74,.7); background: rgba(14,10,34,.88); color: #fff;
+    font: 800 .85rem/1 Inter, sans-serif; letter-spacing: .06em; box-shadow: 0 0 22px rgba(255,200,74,.35);
+}
+#ny-stop:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+
+@media (prefers-reduced-motion: reduce) {
+    .ny-rocket, .ny-pop, .p-ny-disco, .ny-glint, .ny-popper svg,
+    .ny-countdown::before, .ny-countdown::after, .ny-big.ny-beat, #ny-cheer, #ny-cheer > span { animation: none !important; }
+    .ny-pop { opacity: .5; transform: none; }
+    .ny-glint { opacity: .8; }
+}
+
+/* Room for the bulbs and the poppers around the countdown. */
+.ny-countdown { width: min(560px, calc(100vw - 44px)); margin-top: 32px; }

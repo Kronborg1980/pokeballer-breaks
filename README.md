@@ -82,3 +82,10 @@ holds the props and the countdown to midnight, shown under the sign whenever the
 season is on. It counts to midnight in Central Time (Mike's time) by default,
 and viewers can switch to Eastern, Mountain, Pacific or their own time zone. The
 Worker's settings whitelist must include `newyear`.
+
+Little cartoon fireworks pop now and then behind the shop. In the last ten
+seconds the numbers fill the screen, and at midnight the whole site gets three
+minutes of fireworks and confetti on one canvas that lets taps through, with a
+"Stop fireworks" button. Reduced motion shows the greeting without the moving
+sky. Add `?nytest` to any page address to preview the last fifteen seconds and
+the midnight show on any day.
